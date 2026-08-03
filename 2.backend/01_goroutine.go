@@ -36,6 +36,7 @@ func main() {
 	// 【对比前端】类似 fire-and-forget 的异步任务，但调度在 Go runtime，可多核并行
 	go worker(1)
 	go worker(2)
+	go worker(3)
 
 	// 匿名函数也行（最常见写法）
 	go func(msg string) {
@@ -46,7 +47,7 @@ func main() {
 	// 【易错】若这里立刻 return，上面的 worker 往往打印不全甚至完全看不到
 	// 正确等待方式下节用 channel / 再后面用 WaitGroup / context
 	fmt.Println("main: waiting...")
-	time.Sleep(300 * time.Millisecond)
+	// time.Sleep(300 * time.Millisecond)
 	fmt.Println("main: exit")
 
 	// ========== 3. 循环里启动（变量捕获）==========

@@ -26,11 +26,13 @@ import (
 func main() {
 	// ========== 1. 时间与时长 ==========
 	now := time.Now()
+	fmt.Println("now:", now)
 	fmt.Println("now:", now.Format(time.RFC3339))
 	fmt.Println("unix:", now.Unix())
 
 	d := 150 * time.Millisecond
 	later := now.Add(d)
+	// 现在是否在 later 之前
 	fmt.Println("after 150ms?", time.Now().Before(later))
 	fmt.Println("sub:", time.Since(now)) // 等价 Now().Sub(now)
 

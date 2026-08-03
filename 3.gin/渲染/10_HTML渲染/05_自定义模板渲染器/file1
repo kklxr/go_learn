@@ -1,0 +1,1 @@
+{{ define "file1" }}file1{{ end }}

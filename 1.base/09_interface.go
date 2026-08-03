@@ -67,7 +67,9 @@ func saySomething(s Speaker) {
 
 func main() {
 	// ========== 3. 接口变量持有「(动态类型, 动态值)」==========
-	var s Speaker
+	// var s Speaker
+	var s Dog
+
 	s = Dog{Name: "Buddy"}
 	saySomething(s)
 

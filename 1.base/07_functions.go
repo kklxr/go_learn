@@ -114,4 +114,5 @@ func deferDemo() {
 	fmt.Println("deferDemo: start")
 	defer fmt.Println("deferDemo: deferred cleanup") // 在 return 前执行
 	fmt.Println("deferDemo: work")
+	defer fmt.Println("deferDemo: deferred cleanup2")
 }

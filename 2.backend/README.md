@@ -87,12 +87,16 @@ go doc net/http
 - [ ] `NewRequestWithContext`；读完并 Close Body
 - [ ] worker pool 控制并发度；每个 goroutine 都有退出条件
 
-## 刻意不做（第三阶段再开）
+## 刻意不做（已开第三阶段）
 
-- Gin/Echo 等 Web 框架  
-- 数据库 / ORM  
+- Gin/Echo 等 Web 框架 → 见 [`../3.gin`](../3.gin)  
+- 数据库 / ORM（更后阶段）  
 - TCP/UDP 手写、gRPC、微服务治理  
 - GMP 调度器源码深挖  
+
+## 下一步
+
+第三阶段：[Gin 框架核心](../3.gin)——路由、中间件、绑定校验、统一响应、路由分组，收官 Todos API。
 
 ## 与第一阶段文件头的差异
 

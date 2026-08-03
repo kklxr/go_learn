@@ -1,0 +1,1 @@
+该占位文件用于演示 FileAttachment；Gin 只负责发送字节，不解析 xlsx 内容。
