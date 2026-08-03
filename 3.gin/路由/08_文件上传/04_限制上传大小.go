@@ -12,9 +12,8 @@ package main
 
 import (
 	"fmt"
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	"net/http"
 )
 
 const (
@@ -51,6 +50,7 @@ func uploadHandler(c *gin.Context) {
 
 func main() {
 	r := gin.Default()
+
 	r.POST("/upload", uploadHandler)
 	r.Run(":8080")
 }

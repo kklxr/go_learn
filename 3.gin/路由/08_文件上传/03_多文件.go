@@ -12,15 +12,15 @@ package main
 
 import (
 	"fmt"
+	"github.com/gin-gonic/gin"
 	"log"
 	"net/http"
 	"path/filepath"
-
-	"github.com/gin-gonic/gin"
 )
 
 func main() {
 	router := gin.Default()
+
 	// 将 multipart 表单的内存限制调低（默认 32 MiB）
 	router.MaxMultipartMemory = 8 << 20 // 8 MiB
 

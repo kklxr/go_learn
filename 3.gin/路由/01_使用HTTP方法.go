@@ -10,9 +10,8 @@
 package main
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	"net/http"
 )
 
 func getting(c *gin.Context)  { c.JSON(http.StatusOK, gin.H{"method": "GET"}) }
@@ -26,6 +25,7 @@ func options(c *gin.Context)  { c.Status(http.StatusOK) }
 func main() {
 	// 创建带默认中间件的 Gin 路由器：日志和 Recovery（无崩溃）中间件。
 	router := gin.Default()
+
 	router.GET("/someGet", getting)
 	router.POST("/somePost", posting)
 	router.PUT("/somePut", putting)

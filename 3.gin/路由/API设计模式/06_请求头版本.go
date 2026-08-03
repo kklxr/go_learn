@@ -11,9 +11,8 @@
 package main
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	"net/http"
 )
 
 // VersionMiddleware 从 Accept-Version 请求头读取 API 版本。
@@ -30,6 +29,7 @@ func VersionMiddleware() gin.HandlerFunc {
 
 func main() {
 	r := gin.Default()
+
 	r.Use(VersionMiddleware())
 
 	r.GET("/api/users", func(c *gin.Context) {

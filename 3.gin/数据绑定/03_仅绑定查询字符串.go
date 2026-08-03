@@ -13,8 +13,9 @@
 package main
 
 import (
-	"github.com/gin-gonic/gin"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 type Person struct {
@@ -22,7 +23,11 @@ type Person struct {
 	Address string `form:"address"`
 }
 
-func main() { route := gin.Default(); route.Any("/testing", startPage); route.Run(":8085") }
+func main() {
+	route := gin.Default()
+	route.Any("/testing", startPage)
+	route.Run(":8085")
+}
 
 func startPage(c *gin.Context) {
 	var person Person

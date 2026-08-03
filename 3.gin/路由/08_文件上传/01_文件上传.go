@@ -12,7 +12,9 @@
 // 【新手理解】内存阈值控制“解析时放在哪里”，真正限制上传总大小请学习“限制上传大小”子页。
 package main
 
-import "github.com/gin-gonic/gin"
+import (
+	"github.com/gin-gonic/gin"
+)
 
 func main() {
 	router := gin.Default()

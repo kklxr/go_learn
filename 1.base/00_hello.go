@@ -1,31 +1,20 @@
-package main
+一个能落地的心智模型
+把 *ErrorInfo 想成 「装门牌号的盒子」：
 
-import (
-        "fmt"
-        "os"
-)
+盒子类型叫 *ErrorInfo（只能装门牌号或空）
+&ErrorInfo{...} = 盖一栋楼，把门牌号写进盒子
+nil = 盒子是空的，没有门牌
+赋值 = 把门牌号抄到另一个盒子（还是指向同一栋楼）
+你不需要先搞懂底层内存；先接受：
 
-func main() {
-        // 方式1：只读打开
-        file, err := os.Open("test.txt")
-        if err != nil {
-                fmt.Println("打开失败:", err)
-                return
-        }
-        defer file.Close()
-        fmt.Println("文件打开成功")
+引用本身也是一种可传递、可赋值的值；Go 只是给这种值起了类型名 *T。
 
-        // 方式2：OpenFile 自定义模式
-        // os.O_WRONLY  只写
-        // os.O_CREATE  不存在则创建
-        // os.O_APPEND  追加模式
-        // os.O_TRUNC   存在则截断
-        f, err := os.OpenFile("log.txt",
-                os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
-        if err != nil {
-                fmt.Println("打开失败:", err)
-                return
-        }
-        defer f.Close()
-        f.WriteString("追加一行日志\n")
-}
+*ErrorInfo 不是「神秘语法」，就是一种类型名字，读作：
+
+一种值：要么是 nil，要么是某个 ErrorInfo 的地址。
+
+既然是类型，当然可以：
+
+声明变量：var e *ErrorInfo
+当结构体字段：Error *ErrorInfo
+赋值：e = &ErrorInfo{...} 或 e = nil

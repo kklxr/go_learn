@@ -12,9 +12,8 @@ package main
 
 import (
 	"errors"
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	"net/http"
 )
 
 // AppError 表示结构化 API 错误。
@@ -61,6 +60,7 @@ func ErrorHandler() gin.HandlerFunc {
 
 func main() {
 	r := gin.Default()
+
 	r.Use(ErrorHandler())
 
 	r.GET("/api/items/:id", func(c *gin.Context) {

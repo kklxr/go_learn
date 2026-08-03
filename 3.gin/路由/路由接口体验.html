@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gin 路由接口体验</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101623;
+        --card: #182235;
+        --line: #2c3b57;
+        --blue: #2463a9;
+        --green: #476a3f;
+        --red: #753f4c;
+        --gold: #75582e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 22px;
+        background: var(--bg);
+        color: #e7edf7;
+        font:
+          14px/1.55 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.1fr);
+        gap: 18px;
+        max-width: 1500px;
+        margin: auto;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0 0 5px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 20px 0 9px;
+      }
+      p,
+      .hint {
+        color: #b8c5d9;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        border: 1px solid #477fca;
+        background: var(--blue);
+        color: #fff;
+        padding: 7px 10px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.17);
+      }
+      button[data-method="POST"] {
+        background: var(--green);
+      }
+      button[data-method="DELETE"] {
+        background: var(--red);
+      }
+      button[data-method="PUT"],
+      button[data-method="PATCH"] {
+        background: var(--gold);
+      }
+      input {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px;
+        background: #0c1421;
+        color: #fff;
+      }
+      #result {
+        min-height: 440px;
+        white-space: pre-wrap;
+        overflow: auto;
+        margin: 0;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #09101c;
+      }
+      .upload {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      code {
+        color: #9bc8ff;
+      }
+      @media (max-width: 900px) {
+        body {
+          padding: 14px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="layout">
+      <section>
+        <h1>Gin 路由接口体验</h1>
+        <p>
+          本页不包含 Gin 服务。请先启动你正在学习的那个单独 Go
+          示例，再用按钮向它发真实请求。
+        </p>
+        <div class="card">
+          <label
+            >Whistle 代理前缀：<input
+              id="origin"
+              value="/gin8080"
+              size="30"
+          /></label>
+          <p class="hint">
+            例如先运行 <code>01_使用HTTP方法.go</code>，再点击“HTTP
+            方法”区域按钮。其他按钮收到 404 是正常的：它们属于另一个独立示例。
+          </p>
+          <p class="hint">
+            此页需由本地静态服务器打开，如 VS Code Live Server 或
+            <code>python -m http.server 5500</code>；不要直接双击 HTML。各 Gin
+            将 Whistle 规则设为：http://localhost:5500/gin8080/ http://127.0.0.1:8080/。页面只请求同源的 /gin8080，再由 Whistle 转发，因此不需要修改 Go 示例。
+          </p>
+        </div>
+        <div id="groups"></div>
+        <div class="card">
+          <h2>文件上传</h2>
+          <p class="hint">
+            请先启动“单文件”或“多文件”示例。总览和限制大小页主要是配置说明，没有独立请求接口。
+          </p>
+          <p class="hint">
+            若上传后<strong>整页刷新</strong>、观察器被清空：多半是 Live Server
+            看到 <code>08_文件上传/files/</code> 有新文件就自动 reload，不是 Gin
+            在跳转。可临时关 Live Server 的 Auto Reload，或改用
+            <code>python -m http.server</code> 打开本页。
+          </p>
+          <div class="upload">
+            <input id="oneFile" type="file" /><button
+              type="button"
+              data-upload="single"
+            >
+              POST 单文件（/upload）
+            </button>
+          </div>
+          <div class="upload">
+            <input id="manyFiles" type="file" multiple /><button
+              type="button"
+              data-upload="multiple"
+            >
+              POST 多文件（/upload）
+            </button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="card">
+          <strong>请求 / 响应观察器</strong>
+          <p class="hint">
+            观察请求、Whistle 转发后的状态码和响应体；Gin
+            终端同时会显示服务端处理日志。
+          </p>
+          <pre id="result">还没有发送请求。</pre>
+        </div>
+      </aside>
+    </main>
+    <script>
+      const groups = [
+        [
+          "使用 HTTP 方法（01_使用HTTP方法.go）",
+          [
+            ["GET", "/someGet", "GET /someGet"],
+            ["POST", "/somePost", "POST /somePost"],
+            ["PUT", "/somePut", "PUT /somePut"],
+            ["DELETE", "/someDelete", "DELETE /someDelete"],
+            ["PATCH", "/somePatch", "PATCH /somePatch"],
+            ["HEAD", "/someHead", "HEAD /someHead"],
+            ["OPTIONS", "/someOptions", "OPTIONS /someOptions"],
+          ],
+        ],
+        [
+          "路径、查询与基础路由（02～04）",
+          [
+            ["GET", "/user/john", "路径参数 /user/:name"],
+            ["GET", "/user/john/send", "通配符 /user/:name/*action"],
+            [
+              "GET",
+              "/welcome?firstname=Jane&lastname=Doe",
+              "查询参数 /welcome",
+            ],
+            ["GET", "/hello", "GET /hello"],
+            ["POST", "/users", "POST /users（name）", "name=Alice"],
+          ],
+        ],
+        [
+          "表单与 Map（05～07）",
+          [
+            [
+              "POST",
+              "/form_post",
+              "Multipart/Urlencoded 表单",
+              "message=hello&nick=gin",
+            ],
+            [
+              "POST",
+              "/post?id=1234&page=1",
+              "查询字符串和表单",
+              "name=manu&message=this_is_great",
+            ],
+            [
+              "POST",
+              "/post",
+              "Map 表单参数",
+              "names[first]=thinker&names[last]=tinker",
+            ],
+          ],
+        ],
+        [
+          "路由分组（09_路由分组）",
+          [
+            ["POST", "/v1/login", "v1 登录"],
+            ["POST", "/v1/submit", "v1 提交"],
+            ["POST", "/v1/read", "v1 读取"],
+            ["POST", "/v2/login", "v2 登录"],
+            ["POST", "/v2/submit", "v2 提交"],
+            ["POST", "/v2/read", "v2 读取"],
+            ["GET", "/public/health", "公开 health"],
+            ["GET", "/private/profile", "私有 profile"],
+            ["POST", "/private/settings", "私有 settings"],
+            ["GET", "/api/v1/users", "嵌套 users 列表"],
+            ["GET", "/api/v1/users/7", "嵌套 users/:id"],
+            ["GET", "/api/v1/posts", "嵌套 posts 列表"],
+            ["GET", "/api/v1/posts/3", "嵌套 posts/:id"],
+          ],
+        ],
+        [
+          "重定向（10_重定向.go）",
+          [
+            ["GET", "/old", "301 HTTP 重定向"],
+            ["POST", "/submit", "302 POST 重定向"],
+            ["GET", "/test", "HandleContext 内部重定向"],
+          ],
+        ],
+        [
+          "API 设计模式（API设计模式）",
+          [
+            ["GET", "/users/1", "一致响应：成功"],
+            ["GET", "/users/0", "一致响应：404"],
+            ["GET", "/articles?limit=200&offset=40", "限制/偏移分页"],
+            ["GET", "/events?cursor=42&limit=10", "游标分页"],
+            [
+              "GET",
+              "/products?category=electronics&min_price=10&sort=price&order=asc",
+              "过滤与排序",
+            ],
+            ["GET", "/api/v1/users", "URL 版本 v1"],
+            ["GET", "/api/v2/users", "URL 版本 v2"],
+            ["GET", "/users", "请求头版本 v1"],
+            ["GET", "/users", "请求头版本 v2", "", { "Accept-Version": "v2" }],
+            ["GET", "/items/0", "自定义错误类型"],
+            ["GET", "/users/", "资源路由：用户列表"],
+            ["POST", "/users/", "资源路由：创建用户"],
+            ["GET", "/users/7", "资源路由：获取用户"],
+            ["PUT", "/users/7", "资源路由：更新用户"],
+            ["DELETE", "/users/7", "资源路由：删除用户"],
+            ["GET", "/orders/", "资源路由：订单列表"],
+            ["POST", "/orders/", "资源路由：创建订单"],
+            ["GET", "/orders/9", "资源路由：获取订单"],
+          ],
+        ],
+      ];
+      const result = document.querySelector("#result"),
+        root = document.querySelector("#groups");
+      for (const [title, actions] of groups) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<h2>${title}</h2><div class="buttons"></div>`;
+        const box = card.querySelector(".buttons");
+        for (const action of actions) {
+          const [method, path, label, body = "", headers = {}] = action;
+          const button = document.createElement("button");
+          button.dataset.method = method;
+          button.textContent = `${method} ${label}`;
+          button.onclick = () => send(method, path, body, headers);
+          box.append(button);
+        }
+        root.append(card);
+      }
+      function base() {
+        return document.querySelector("#origin").value.replace(/\/$/, "");
+      }
+      async function send(method, path, body = "", headers = {}) {
+        const options = { method, headers: { ...headers } };
+        if (body) {
+          options.headers["Content-Type"] = "application/x-www-form-urlencoded";
+          options.body = body;
+        }
+        await execute(base() + path, options, body || "(无请求体)");
+      }
+      // 字段名必须和对应 Go 示例一致：
+      //   02_单文件.go → FormFile("file")
+      //   03_多文件.go → form.File["files"]（同一字段名多次 append）
+      async function upload(kind) {
+        const input = document.querySelector(
+          kind === "single" ? "#oneFile" : "#manyFiles",
+        );
+        if (!input.files.length) {
+          result.textContent = "请先选择文件。";
+          return;
+        }
+        const form = new FormData();
+        const field = kind === "single" ? "file" : "files";
+        for (const file of input.files) form.append(field, file);
+        await execute(
+          base() + "/upload",
+          { method: "POST", body: form },
+          `FormData 字段名=${field}; 文件=${[...input.files].map((x) => x.name).join(", ")}`,
+        );
+      }
+      async function execute(url, options, body) {
+        result.textContent = "正在发送请求…";
+        try {
+          const res = await fetch(url, options);
+          const text = await res.text();
+          const headers = [...res.headers.entries()]
+            .map(([k, v]) => `${k}: ${v}`)
+            .join("\n");
+          result.textContent = `请求已完成\n\n请求：${options.method || "GET"} ${url}\n请求体：${body}\n\n状态：${res.status} ${res.statusText}\n响应头：\n${headers}\n\n响应体：\n${text || "(空响应体，HEAD/204 很常见)"}`;
+        } catch (err) {
+          result.textContent = `请求失败：${err}\n\n请确认：1. 当前 Go 示例已启动；2. Whistle 代理前缀正确；3. 本页通过 http://localhost:5500 等本地静态服务器打开；4. Whistle 已启用并配置了 /gin8080 转发规则。`;
+        }
+      }
+      document.querySelector('[data-upload="single"]').onclick = () =>
+        upload("single");
+      document.querySelector('[data-upload="multiple"]').onclick = () =>
+        upload("multiple");
+    </script>
+  </body>
+</html>

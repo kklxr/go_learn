@@ -12,15 +12,15 @@ package main
 
 import (
 	"fmt"
+	"github.com/gin-gonic/gin"
 	"log"
 	"net/http"
-	"path/filepath"
-
-	"github.com/gin-gonic/gin"
+	// "path/filepath"
 )
 
 func main() {
 	router := gin.Default()
+
 	// 将 multipart 表单的内存限制调低（默认 32 MiB）
 	router.MaxMultipartMemory = 8 << 20 // 8 MiB
 
@@ -31,11 +31,11 @@ func main() {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		log.Println(file.Filename)
+		log.Println(file.Filename, file.Size)
 
 		// 将文件上传到指定目标路径。
-		dst := filepath.Join("./files/", filepath.Base(file.Filename))
-		c.SaveUploadedFile(file, dst)
+		// dst := filepath.Join("./files/", filepath.Base(file.Filename))
+		// c.SaveUploadedFile(file, dst)
 
 		c.String(http.StatusOK, fmt.Sprintf("'%s' uploaded!", file.Filename))
 	})

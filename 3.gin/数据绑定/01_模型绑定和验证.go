@@ -23,7 +23,7 @@ type Login struct {
 	User     string `form:"user" json:"user" xml:"user"  binding:"required"`
 	Password string `form:"password" json:"password" xml:"password" binding:"required"`
 }
-
+//绑定本质就是把请求参数填进结构体
 func main() {
 	router := gin.Default()
 	// 从 JSON 绑定，例如：{"user": "manu", "password": "123"}。

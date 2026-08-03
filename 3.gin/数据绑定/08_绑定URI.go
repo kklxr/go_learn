@@ -26,6 +26,8 @@ func main() {
 	route := gin.Default()
 	route.GET("/:name/:id", func(c *gin.Context) {
 		var person Person
+		// 【新手理解】ShouldBindUri 读取路由已经匹配出的参数，按 uri 标签填充结构体，再执行 binding 验证。
+		// 它把多个 c.Param 调用集中成一个有类型、可验证的输入对象。
 		if err := c.ShouldBindUri(&person); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return

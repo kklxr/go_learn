@@ -11,8 +11,10 @@
 package main
 
 import (
-	"github.com/gin-gonic/gin"
+	"fmt"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 // 【为便于运行补充】官网片段省略了三个处理函数。
@@ -24,6 +26,7 @@ func updateSettings(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"action": "set
 func AuthRequired() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// ……检查令牌、会话等。
+		fmt.Println("AuthRequired")
 		c.Next()
 	}
 }

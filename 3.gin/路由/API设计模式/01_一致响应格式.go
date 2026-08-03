@@ -11,9 +11,8 @@
 package main
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	"net/http"
 )
 
 // Response 是标准 API 信封结构。
@@ -41,6 +40,12 @@ func OK(c *gin.Context, data interface{}) {
 	c.JSON(http.StatusOK, Response{
 		Success: true,
 		Data:    data,
+	})
+}
+func Error(c *gin.Context, status int, code, message string) {
+	c.JSON(status, Response{
+		Success: false,
+		Error:   &ErrorInfo{Code: code, Message: message},
 	})
 }
 

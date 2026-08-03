@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gin 数据绑定接口体验</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101623;
+        --card: #182235;
+        --line: #2c3b57;
+        --blue: #2463a9;
+        --green: #476a3f;
+        --red: #753f4c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 22px;
+        background: var(--bg);
+        color: #e7edf7;
+        font:
+          14px/1.55 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.1fr);
+        gap: 18px;
+        max-width: 1500px;
+        margin: auto;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0 0 5px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 20px 0 9px;
+      }
+      p,
+      .hint {
+        color: #b8c5d9;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        border: 1px solid #477fca;
+        background: var(--blue);
+        color: #fff;
+        padding: 7px 10px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.18);
+      }
+      button[data-method="POST"] {
+        background: var(--green);
+      }
+      #result {
+        min-height: 440px;
+        white-space: pre-wrap;
+        overflow: auto;
+        margin: 0;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #09101c;
+      }
+      input,
+      select {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px;
+        background: #0c1421;
+        color: #fff;
+      }
+      code {
+        color: #9bc8ff;
+      }
+      @media (max-width: 900px) {
+        body {
+          padding: 14px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="layout">
+      <section>
+        <h1>Gin 数据绑定接口体验</h1>
+        <div class="card">
+          <label
+            >Whistle 代理前缀：<select id="prefix">
+              <option value="/gin8080">/gin8080（后端 8080）</option>
+              <option value="/gin8085">/gin8085（后端 8085）</option>
+              <option value="/gin8088">/gin8088（后端 8088）</option>
+            </select></label
+          >
+          <p class="hint">
+            先启动一个独立 Go 示例，再选择它监听的端口。页面只向自身同源的
+            <code>/gin808x</code> 发请求，由 Whistle 转发，所以不需要修改任何 Go
+            文件。
+          </p>
+          <p class="hint">
+            Whistle Rules（页面由
+            <code>http://localhost:5500</code> 提供时）：<br /><code
+              >http://localhost:5500/gin8080/ http://127.0.0.1:8080/</code
+            ><br /><code
+              >http://localhost:5500/gin8085/ http://127.0.0.1:8085/</code
+            ><br /><code
+              >http://localhost:5500/gin8088/ http://127.0.0.1:8088/</code
+            >
+          </p>
+        </div>
+        <div id="groups"></div>
+      </section>
+      <aside>
+        <div class="card">
+          <strong>绑定结果观察器</strong>
+          <p class="hint">
+            重点对照：Content-Type、请求体/查询参数、状态码与返回的绑定结果。Gin
+            的终端日志可看到服务端确实收到了请求。
+          </p>
+          <pre id="result">还没有发送请求。</pre>
+        </div>
+      </aside>
+    </main>
+    <script>
+      const groups = [
+        [
+          "01 模型绑定和验证（8080）",
+          [
+            [
+              "POST",
+              "/loginJSON",
+              "JSON 成功",
+              '{"user":"manu","password":"123"}',
+              "application/json",
+            ],
+            [
+              "POST",
+              "/loginJSON",
+              "JSON 缺 password（400）",
+              '{"user":"manu"}',
+              "application/json",
+            ],
+            [
+              "POST",
+              "/loginXML",
+              "XML 成功",
+              "<Login><user>manu</user><password>123</password></Login>",
+              "application/xml",
+            ],
+            [
+              "POST",
+              "/loginForm",
+              "表单成功",
+              "user=manu&password=123",
+              "application/x-www-form-urlencoded",
+            ],
+          ],
+        ],
+        [
+          "02 自定义验证器（8085）",
+          [
+            [
+              "GET",
+              "/bookable?check_in=2118-04-16&check_out=2118-04-17",
+              "未来日期有效",
+            ],
+            [
+              "GET",
+              "/bookable?check_in=2118-04-16&check_out=2118-04-15",
+              "CheckOut 早于 CheckIn（400）",
+            ],
+          ],
+        ],
+        [
+          "03～05 Query / POST 自动绑定（8085）",
+          [
+            ["GET", "/testing?name=appleboy&address=xyz", "仅绑定 Query"],
+            [
+              "POST",
+              "/testing?name=appleboy&address=xyz",
+              "POST 但仍只绑定 Query",
+              "name=ignored&address=ignored",
+              "application/x-www-form-urlencoded",
+            ],
+            [
+              "GET",
+              "/testing?name=appleboy&address=xyz&birthday=1992-03-15",
+              "查询参数 + 日期",
+            ],
+            [
+              "POST",
+              "/testing",
+              "POST 表单 + 日期",
+              "name=appleboy&address=xyz&birthday=1992-03-15",
+              "application/x-www-form-urlencoded",
+            ],
+            [
+              "POST",
+              "/testing",
+              "POST JSON + 日期",
+              '{"name":"appleboy","address":"xyz","birthday":"1992-03-15"}',
+              "application/json",
+            ],
+          ],
+        ],
+        [
+          "04、06、07 表单默认值与集合（8080）",
+          [
+            [
+              "POST",
+              "/login",
+              "基础登录绑定",
+              "user=manu&password=123",
+              "application/x-www-form-urlencoded",
+            ],
+            ["POST", "/person", "表单默认值（空 body）"],
+            [
+              "POST",
+              "/person",
+              "覆盖默认值",
+              "name=Alice&age=20&friends=Tom&friends=Jerry",
+              "application/x-www-form-urlencoded",
+            ],
+            [
+              "GET",
+              "/search?tags=go,web,api&labels=bug&labels=helpwanted&ids_ssv=1%202%203&levels=1%7C2%7C3",
+              "数组集合格式",
+            ],
+          ],
+        ],
+        [
+          "08、09 URI 与自定义反序列化（8088）",
+          [
+            [
+              "GET",
+              "/thinkerou/987fbc97-4bed-5078-9f07-9141ba07c9f3",
+              "URI UUID 有效",
+            ],
+            ["GET", "/thinkerou/not-uuid", "URI UUID 无效（400）"],
+            [
+              "GET",
+              "/test?birthday=2000-01-01&birthdays=2000-01-01,2000-01-02",
+              "TextUnmarshaler / BindUnmarshaler（分别启动两个示例）",
+            ],
+          ],
+        ],
+        [
+          "10～12 Header、复选框、表单编码（8080）",
+          [
+            [
+              "GET",
+              "/",
+              "绑定请求头",
+              "",
+              null,
+              { Rate: "300", Domain: "music" },
+            ],
+            [
+              "POST",
+              "/",
+              "HTML 复选框",
+              "colors[]=red&colors[]=green&colors[]=blue",
+              "application/x-www-form-urlencoded",
+            ],
+            [
+              "POST",
+              "/login",
+              "Urlencoded 登录",
+              "user=user&password=password",
+              "application/x-www-form-urlencoded",
+            ],
+            [
+              "POST",
+              "/login",
+              "Multipart 登录",
+              "user=user&password=password",
+              "multipart",
+            ],
+          ],
+        ],
+        [
+          "13～15 嵌套结构体、重复读取 body、自定义标签（8080）",
+          [
+            ["GET", "/getb?field_a=hello&field_b=world", "嵌套结构体"],
+            ["GET", "/getc?field_a=hello&field_c=world", "嵌套指针"],
+            ["GET", "/getd?field_x=hello&field_d=world", "匿名嵌套结构体"],
+            [
+              "POST",
+              "/bind",
+              "请求体匹配 formA",
+              '{"foo":"hello"}',
+              "application/json",
+            ],
+            [
+              "POST",
+              "/bind",
+              "请求体匹配 formB",
+              '{"bar":"world"}',
+              "application/json",
+            ],
+            [
+              "POST",
+              "/bind",
+              "两个结构体都不匹配（400）",
+              "{}",
+              "application/json",
+            ],
+            ["GET", "/list?field_a=hello", "自定义 url 标签绑定"],
+          ],
+        ],
+      ];
+      const root = document.querySelector("#groups"),
+        result = document.querySelector("#result");
+      for (const [title, items] of groups) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<h2>${title}</h2><div class="buttons"></div>`;
+        const box = card.querySelector(".buttons");
+        for (const item of items) {
+          const [method, path, label, body = "", type, headers = {}] = item;
+          const button = document.createElement("button");
+          button.dataset.method = method;
+          button.textContent = `${method} ${label}`;
+          button.onclick = () => send(method, path, body, type, headers);
+          box.append(button);
+        }
+        root.append(card);
+      }
+      function url(path) {
+        return document.querySelector("#prefix").value + path;
+      }
+      async function send(method, path, body = "", type, headers = {}) {
+        const options = { method, headers: { ...headers } };
+        let shownBody = body || "(无请求体)";
+        if (type === "multipart") {
+          const form = new FormData();
+          for (const [key, value] of new URLSearchParams(body))
+            form.append(key, value);
+          options.body = form;
+          shownBody = "multipart/form-data: " + body;
+        } else if (body) {
+          options.headers["Content-Type"] =
+            type || "application/x-www-form-urlencoded";
+          options.body = body;
+        }
+        await execute(url(path), options, shownBody);
+      }
+      async function execute(requestURL, options, body) {
+        result.textContent = "正在发送请求…";
+        try {
+          const res = await fetch(requestURL, options);
+          const text = await res.text();
+          const headers = [...res.headers.entries()]
+            .map(([k, v]) => `${k}: ${v}`)
+            .join("\n");
+          result.textContent = `请求已完成\n\n浏览器请求：${options.method || "GET"} ${requestURL}\n请求体：${body}\n\n状态：${res.status} ${res.statusText}\n响应头：\n${headers}\n\n响应体：\n${text || "(空响应体)"}`;
+        } catch (error) {
+          result.textContent = `请求失败：${error}\n\n检查：Go 示例是否启动、下拉端口是否匹配、浏览器是否已使用 Whistle 代理、Rules 中 localhost:5500 是否与当前静态服务器端口一致。`;
+        }
+      }
+    </script>
+  </body>
+</html>
