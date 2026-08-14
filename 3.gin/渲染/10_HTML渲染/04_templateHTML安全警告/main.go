@@ -1,17 +1,26 @@
-package main
-
 /*
-官方标题：HTML 渲染（template.HTML 安全警告）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：对比默认自动转义与 template.HTML 绕过转义。
-前置知识：XSS、HTML 转义、查询参数。
-易错点：永远不要把用户输入、用户填写的数据库字段或其他不可信内容转换为 template.HTML。
+本节：HTML 渲染（template.HTML 安全警告）
 
-官方讲解重述：html/template 默认防御 XSS；template.HTML 是开发者对内容安全性的承诺，会主动绕过保护。官网的危险与安全片段均保留在两个路由中。
-【为便于运行补充】官网只给两个处理片段；这里补齐路由、模板加载和 main，片段内部逻辑不变。
+学什么
+  对比 html/template 默认转义与 template.HTML 绕过转义。
+
+语法
+  router.LoadHTMLGlob("templates/*")
+  c.HTML(..., gin.H{"content": template.HTML(userInput)})  // 不转义
+  c.HTML(..., gin.H{"content": userInput})                 // 自动转义
+
+掌握
+  1. 默认会转义 script 等标签，防 XSS
+  2. template.HTML 表示开发者承诺内容安全，不再转义
+  3. 用户输入必须当普通 string 传，绝不能转成 template.HTML
+
+关键点
+  - template.HTML(用户输入) 就是 XSS
+  - 查询参数、用户库字段都算不可信内容
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
 */
+package main
 
 import (
 	"html/template"

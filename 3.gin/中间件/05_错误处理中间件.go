@@ -1,14 +1,28 @@
-// 官方标题：错误处理中间件
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/error-handling-middleware/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：用 c.Error 收集错误，并在统一中间件中输出一致 JSON。
-// 前置知识：了解 errors.New、JSON 响应和 c.Next 洋葱模型。
-// 易错点：仅创建 err 不会自动进入 c.Errors，必须调用 c.Error(err)；错误处理应在 c.Next 后检查。
-//
-// 官方讲解重述：集中错误处理减少每个 REST 处理函数中的重复代码。业务处理只负责把错误挂到
-// Context，中间件在请求结束后读取最后一个错误并生成统一响应。可继续扩展错误类型到状态码的映射。
+/*
+本节：错误处理中间件
+
+学什么
+  处理函数用 c.Error 挂错，中间件在 Next 后统一写 JSON。
+
+语法
+  c.Next()
+  if len(c.Errors) > 0 {
+    err := c.Errors.Last().Err
+    c.JSON(http.StatusInternalServerError, gin.H{...})
+  }
+  c.Error(errors.New("something went wrong"))
+
+掌握
+  1. 只 new error 不会进 c.Errors，必须调用 c.Error(err)
+  2. 错误中间件先 Next，再检查 c.Errors
+  3. Last() 取本次请求最后一个错误
+
+关键点
+  - 处理函数已经写过响应，中间件再 JSON 可能重复写
+  - ErrorHandler 要 Use 在业务路由之前
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/error-handling-middleware/
+*/
 package main
 
 import (

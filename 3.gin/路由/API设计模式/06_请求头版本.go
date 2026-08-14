@@ -1,13 +1,28 @@
-// 官方标题：API 设计模式：基于请求头的版本管理
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：通过中间件读取版本头
-// 前置知识：REST API 与 JSON
-// 易错点：缺省版本为 v1
-// 官方讲解重述：URL 更整洁，但客户端必须设置 Accept-Version。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：请求头版本
+
+学什么
+  中间件读 Accept-Version 头，写入 Context，同一条路由按版本切换响应。
+
+语法
+  version := c.GetHeader("Accept-Version")
+  if version == "" { version = "v1" }
+  c.Set("api_version", version)
+  c.Next()
+  // 处理函数里：
+  version := c.GetString("api_version")
+
+掌握
+  1. GetHeader 读请求头；空则默认 v1
+  2. c.Set / c.GetString 在中间件和 handler 之间传值
+  3. r.Use(VersionMiddleware()) 全局生效，路由仍是 /api/users
+
+关键点
+  - URL 更干净，但客户端必须带 Accept-Version，否则永远走 v1
+  - 同一路径多版本靠 switch，不要再注册第二条同方法同路径的路由
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (

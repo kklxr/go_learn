@@ -1,15 +1,30 @@
-// 官方标题：自定义中间件
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/custom-middleware/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：编写返回 gin.HandlerFunc 的中间件，理解 c.Next 前后两个阶段以及上下文传值。
-// 前置知识：了解闭包、time.Now/time.Since 和类型断言。
-// 易错点：MustGet 在键不存在或类型断言失败时会 panic；认证失败时应 Abort，不能继续 Next。
-//
-// 官方讲解重述：c.Next 前适合记录开始时间、验证令牌或 c.Set；调用 c.Next 后控制权进入
-// 下游处理函数，等下游结束再回来执行后半段。c.Abort 可短路剩余处理链。
-// 【新手理解】这与前端拦截器的“请求前/响应后”阶段相似。
+/*
+本节：自定义中间件
+
+学什么
+  写返回 gin.HandlerFunc 的函数，用 c.Next 分成请求前/后两段。
+
+语法
+  func Logger() gin.HandlerFunc {
+    return func(c *gin.Context) {
+      c.Set("example", "12345")
+      c.Next()
+      status := c.Writer.Status()
+    }
+  }
+  example := c.MustGet("example").(string)
+
+掌握
+  1. 中间件签名与处理函数相同：func(*gin.Context)
+  2. Next 前 Set/计时，Next 后读耗时和 Writer.Status
+  3. 下游用 MustGet 取出当前请求里 Set 的值
+
+关键点
+  - 忘记 Next 会跳过后续处理函数
+  - MustGet 键不存在或断言失败会 panic
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/custom-middleware/
+*/
 package main
 
 import (

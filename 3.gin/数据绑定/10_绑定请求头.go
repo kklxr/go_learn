@@ -1,14 +1,24 @@
 /*
-官方标题：绑定请求头
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-header/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：使用 header 标签和 ShouldBindHeader 绑定 HTTP 请求头。
-前置知识：HTTP header、Go 零值。
-易错点：请求头名不区分大小写；未加 required 时缺失字段只得到零值；Rate 不是整数会绑定失败。
+本节：绑定请求头
 
-官方讲解重述：header 绑定适合提取限流信息、认证令牌或自定义元数据，避免逐个 c.GetHeader。
-绑定完成后得到普通结构体；它不会读取 query 或 body。
+学什么
+  用 header 标签和 ShouldBindHeader 把 HTTP 请求头填进结构体。
+
+语法
+  Rate   int    `header:"Rate"`
+  Domain string `header:"Domain"`
+  err := c.ShouldBindHeader(&h)
+
+掌握
+  1. 标签名对应请求头名；不读 query 或 body
+  2. 未加 binding:"required" 时，缺失字段只得到零值
+  3. int 字段无法转换（如 Rate:abc）会绑定失败
+
+关键点
+  - 请求头名不区分大小写
+  - 本课未加 required，漏头不会 400，而是 Rate=0、Domain=""
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-header/
 */
 package main
 

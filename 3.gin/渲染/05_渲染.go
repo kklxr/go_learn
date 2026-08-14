@@ -1,17 +1,31 @@
-package main
-
 /*
-官方标题：渲染
-来源：https://gin-gonic.com/zh-cn/docs/rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：建立“状态码 + 数据 + 输出格式”的整体模型，并按查询参数切换格式。
-前置知识：HTTP 响应、查询参数、switch。
-易错点：官方提到 Accept 头或查询参数，但示例实际演示的是 format 查询参数；不要误以为本例自动解析 Accept。
+本节：渲染
 
-官方讲解重述：Gin 的渲染方法会设置 Content-Type、序列化数据并写入响应。JSON、XML、YAML、TOML 与 ProtoBuf 具有相同调用形态。本例让同一份 user 数据根据 format 输出不同格式。
-【新手理解】路由和业务数据不变，只切换“序列化器”，类似前端把同一对象选择性导出为 JSON 或 YAML。
+学什么
+  同一份数据按查询参数切换 JSON / XML / YAML，三种渲染 API 形态相同。
+
+语法
+  switch c.Query("format") {
+  case "xml":
+    c.XML(http.StatusOK, user)
+  case "yaml":
+    c.YAML(http.StatusOK, user)
+  default:
+    c.JSON(http.StatusOK, user)
+  }
+
+掌握
+  1. JSON/XML/YAML 都是「状态码 + 数据」，只换序列化器
+  2. 本例用 format 查询参数选格式，没有解析 Accept 头
+  3. 未匹配的 format 走 default（JSON）
+
+关键点
+  - switch 区分大小写，format=JSON 会落到 default
+  - 本文件不演示 Accept 内容协商
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/
 */
+package main
 
 import (
 	"net/http"

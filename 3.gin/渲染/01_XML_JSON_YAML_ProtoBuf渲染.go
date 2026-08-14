@@ -1,19 +1,28 @@
-package main
-
 /*
-官方标题：XML/JSON/YAML/ProtoBuf 渲染
-来源：https://gin-gonic.com/zh-cn/docs/rendering/rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
+本节：XML/JSON/YAML/ProtoBuf 渲染
 
-学习目标：理解 Gin 如何把 Go 值序列化成 JSON、XML、YAML 与 ProtoBuf 响应。
-前置知识：HTTP 状态码、结构体、map、JSON tag。
-易错点：ProtoBuf 是二进制，不能按普通文本判断结果；json tag 只改变带标签字段的 JSON 名称。
+学什么
+  用同一套「状态码 + 数据」把 Go 值序列化成 JSON、XML、YAML 或 ProtoBuf。
 
-官方讲解重述：四种方法都接收“状态码 + 数据”。Gin 负责序列化、写响应体并设置 Content-Type。
-JSON 适合浏览器和 REST API；XML 常见于旧企业系统；YAML 常见于配置工具；ProtoBuf 适合共享 schema 的高性能服务通信。
-【新手理解】处理函数是在决定“回什么数据”；c.JSON/c.XML 等是在决定“用什么包装格式寄出去”。
+语法
+  c.JSON(http.StatusOK, gin.H{"message": "hey", "status": http.StatusOK})
+  c.JSON(http.StatusOK, msg)   // 结构体；json tag 改 JSON 字段名
+  c.XML(http.StatusOK, gin.H{...})
+  c.YAML(http.StatusOK, gin.H{...})
+  c.ProtoBuf(http.StatusOK, data)
+
+掌握
+  1. 四种方法签名相同：状态码 + 可序列化值
+  2. gin.H 是 map[string]interface{} 的快捷写法
+  3. json tag 只改带标签字段的 JSON 名
+
+关键点
+  - ProtoBuf 是二进制，不能当普通文本看
+  - json:"user" 只作用于 JSON，不改 XML/YAML 字段名
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/rendering/
 */
+package main
 
 import (
 	"net/http"

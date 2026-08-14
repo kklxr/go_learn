@@ -1,14 +1,29 @@
-// 官方标题：安全最佳实践（限流）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：使用 token bucket 按客户端 IP 限制请求速率。
-// 前置知识：了解互斥锁、map 和 HTTP 429。
-// 易错点：内存 map 会持续增长且只在单实例内有效；生产环境需清理过期客户端或使用 Redis 等分布式限流器。
-//
-// 官方讲解重述：限流用于抵御滥用、暴力攻击和资源耗尽。示例为每个 ClientIP 创建每秒 10 个
-// 令牌、突发容量 20 的限流器，并用锁保护共享 map。
+/*
+本节：限流
+
+学什么
+  自定义中间件按 c.ClientIP() 做令牌桶限流，超限 Abort。
+
+语法
+  ip := c.ClientIP()
+  if !cl.limiter.Allow() {
+    c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "rate limit exceeded"})
+    return
+  }
+  c.Next()
+  r.Use(RateLimiter())
+
+掌握
+  1. RateLimiter 返回 gin.HandlerFunc，用 Use 全局挂
+  2. 超限用 AbortWithStatusJSON(429)，不要 Next
+  3. ClientIP 的结果受 SetTrustedProxies 影响
+
+关键点
+  - 超限必须 Abort，否则后续处理函数仍会跑
+  - 未配可信代理时不要把 X-Forwarded-For 当真实 IP
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
+*/
 package main
 
 import (

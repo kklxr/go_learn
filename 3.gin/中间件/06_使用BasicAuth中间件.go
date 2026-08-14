@@ -1,14 +1,26 @@
-// 官方标题：使用 BasicAuth 中间件
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/using-basicauth-middleware/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：用 gin.BasicAuth 保护路由组，并获取认证成功的用户名。
-// 前置知识：了解 HTTP Authorization 请求头和路由分组。
-// 易错点：BasicAuth 只是 Base64 编码而非加密，生产环境必须使用 HTTPS；不要硬编码或提交明文凭据。
-//
-// 官方讲解重述：gin.BasicAuth 接收 gin.Accounts（map[string]string 的快捷类型），认证通过后
-// 将用户名存入 gin.AuthUserKey。实际项目应从环境变量、密钥管理器或保存密码哈希的数据库加载凭据。
+/*
+本节：使用 BasicAuth 中间件
+
+学什么
+  用 gin.BasicAuth 保护 Group，认证成功后取出用户名。
+
+语法
+  authorized := router.Group("/admin", gin.BasicAuth(gin.Accounts{
+    "foo": "bar",
+  }))
+  user := c.MustGet(gin.AuthUserKey).(string)
+
+掌握
+  1. gin.Accounts 是 map[string]string 的快捷类型
+  2. BasicAuth 可直接作为 Group 的中间件参数
+  3. 通过后用户名存在 gin.AuthUserKey，用 MustGet 取
+
+关键点
+  - 无凭据或密码错会 401，处理函数不会执行
+  - MustGet 的断言类型必须是 string
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/using-basicauth-middleware/
+*/
 package main
 
 import (

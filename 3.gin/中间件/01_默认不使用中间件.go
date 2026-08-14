@@ -1,16 +1,26 @@
-// 官方标题：默认不使用中间件
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/without-middleware/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：理解 gin.Default() 与 gin.New() 的区别，并学会只挂载真正需要的中间件。
-// 前置知识：知道路由引擎负责接收请求；了解 panic 会中断当前处理流程。
-// 易错点：gin.New() 不包含日志和恢复能力；若不手动添加 Recovery，处理函数 panic 可能影响服务稳定性。
-//
-// 官方讲解重述：gin.Default() 创建引擎时会自动挂载 Logger 和 Recovery；gin.New() 创建的是
-// 完全空白的引擎。需要结构化日志、自定义 panic 恢复，或希望精确控制中间件栈时，应从 gin.New() 开始。
-// 【新手理解】可以把引擎看作一条流水线：Default 已装好“记录员”和“安全网”，New 则是一条空流水线。
-// 【为什么】此例只挂载 Recovery，因此请求不会打印默认访问日志，但 panic 仍会被捕获并返回 500。
+/*
+本节：默认不使用中间件
+
+学什么
+  用 gin.New() 创建空白引擎，再按需 Use 真正要的中间件。
+
+语法
+  r := gin.New()
+  r.Use(gin.Recovery())
+  r.GET("/ping", handler)
+  r.Run(":8080")
+
+掌握
+  1. gin.New() 不带 Logger/Recovery；gin.Default() 会自动挂两者
+  2. Use 写在路由注册前，之后的路由都会经过它
+  3. 只挂 Recovery 时，终端不会出现默认访问日志
+
+关键点
+  - New 引擎遇到 panic 不会自动恢复，必须自己 Use(gin.Recovery())
+  - Use 写在路由之后，已注册路由拿不到这条中间件
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/without-middleware/
+*/
 package main
 
 import (

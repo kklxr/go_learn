@@ -1,14 +1,28 @@
-// 官方标题：中间件
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：建立中间件洋葱模型的整体认识，并对比三种挂载范围。
-// 前置知识：了解 gin.HandlerFunc、路由组和 c.Next。
-// 易错点：更广范围中间件先进入；c.Next 后的代码逆序退出；示例中的业务函数是概念占位。
-//
-// 官方讲解重述：中间件与路由处理函数拥有相同签名。执行分为处理前和处理后，第一层中间件
-// 最先开始、最后结束。Gin 支持全局、分组和单路由三种挂载方式。
+/*
+本节：中间件
+
+学什么
+  对比全局、分组、单路由三种 Use 挂载范围。
+
+语法
+  router := gin.New()
+  router.Use(Logger(), Recovery())
+  v1 := router.Group("/v1")
+  v1.Use(AuthRequired())
+  router.GET("/benchmark", BenchmarkMiddleware(), benchHandler)
+  c.Next()
+
+掌握
+  1. 中间件与处理函数同签名：gin.HandlerFunc
+  2. 全局 Use、Group.Use、路由方法参数三种挂法
+  3. Next 前处理请求，Next 后处理响应
+
+关键点
+  - 更广范围的中间件先进入、后退出
+  - c.Next 是同步进入后续链，不是启动 goroutine
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/
+*/
 package main
 
 import (

@@ -1,17 +1,26 @@
-package main
-
 /*
-官方标题：HTML 渲染（基础渲染）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用 LoadHTMLGlob 加载模板，再用 c.HTML 注入动态数据。
-前置知识：Go 模板的 {{ .字段 }}、相对路径。
-易错点：必须从本示例目录运行；模板名 index.tmpl 必须与 c.HTML 第二个参数一致。
+本节：HTML 渲染（基础渲染）
 
-官方讲解重述：Gin 使用标准库 html/template。LoadHTMLGlob 按通配符加载文件，LoadHTMLFiles 可逐个列出文件。
-【新手理解】模板是 HTML 骨架，gin.H 是页面数据，c.HTML 把二者合成最终响应。
+学什么
+  用 LoadHTMLGlob 加载模板，再用 c.HTML 把 gin.H 注入页面。
+
+语法
+  router.LoadHTMLGlob("templates/*")
+  // router.LoadHTMLFiles("templates/template1.html", "templates/template2.html")
+  c.HTML(http.StatusOK, "index.tmpl", gin.H{"title": "Main website"})
+
+掌握
+  1. LoadHTMLGlob 按通配符加载；LoadHTMLFiles 逐个列出
+  2. c.HTML 第二个参数是模板名，必须和文件/define 名一致
+  3. 第三个参数是模板数据，常用 gin.H
+
+关键点
+  - 相对路径相对工作目录，必须从本示例目录启动
+  - 模板名写错会 500，不是 404
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
 */
+package main
 
 import (
 	"net/http"

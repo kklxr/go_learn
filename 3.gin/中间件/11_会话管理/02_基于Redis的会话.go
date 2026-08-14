@@ -1,14 +1,28 @@
-// 官方标题：会话管理（基于 Redis 的会话）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/session-management/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：将会话数据存入 Redis，使多实例 Gin 服务共享同一会话状态。
-// 前置知识：了解 Redis 地址、连接池和 cookie 仍用于保存会话标识。
-// 易错点：运行前必须有 localhost:6379 Redis；生产密钥不能写死；Redis 故障会影响会话读写。
-//
-// 官方讲解重述：生产应用通常把会话放在共享 Redis 中，从而让负载均衡后的多个服务实例都能
-// 读取相同状态。cookie 只携带标识，主要数据保存在服务端。
+/*
+本节：基于 Redis 的会话
+
+学什么
+  用 redis.NewStore 替换 cookie store，读写 API 仍是 Set/Get/Save。
+
+语法
+  store, err := redis.NewStore(10, "tcp", "localhost:6379", "", []byte("secret"))
+  r.Use(sessions.Sessions("mysession", store))
+  session := sessions.Default(c)
+  session.Set("count", 1)
+  session.Save()
+  count := session.Get("count")
+
+掌握
+  1. NewStore 参数：连接池大小、网络、地址、密码、密钥
+  2. 挂上后读写 API 与 cookie 会话相同
+  3. cookie 只带会话 ID，数据在 Redis
+
+关键点
+  - NewStore 失败要处理 err，Redis 没起来会 panic
+  - 请求不带回 cookie 时 Get 得到 nil
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/session-management/
+*/
 package main
 
 import (

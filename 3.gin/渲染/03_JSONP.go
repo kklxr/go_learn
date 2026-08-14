@@ -1,17 +1,26 @@
-package main
-
 /*
-官方标题：JSONP
-来源：https://gin-gonic.com/zh-cn/docs/rendering/jsonp/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：理解 JSONP 如何用 JavaScript 回调支持旧式跨域读取。
-前置知识：查询参数、同源策略、JavaScript 函数调用。
-易错点：JSONP 是遗留技术且只适合 GET；现代项目优先 CORS；只应用于非敏感只读数据。
+本节：JSONP
 
-官方讲解重述：c.JSONP 会读取 callback 查询参数，将 JSON 包进函数调用并返回 JavaScript；无 callback 时行为接近普通 JSON。Gin 会清理回调名，但 JSONP 端点仍可被任意网页加载。
-【新手理解】普通 JSON 是“数据”，JSONP 是“调用某个函数的数据脚本”，二者不能混为一谈。
+学什么
+  用 c.JSONP 把 JSON 包进 callback 函数调用，给旧式跨域 GET 用。
+
+语法
+  c.JSONP(http.StatusOK, data)
+  // GET /JSONP?callback=x  →  x({"foo":"bar"});
+  // 无 callback 时行为接近普通 JSON
+
+掌握
+  1. 回调名来自查询参数 callback，不是服务端函数
+  2. 有 callback 时 Content-Type 为 JavaScript
+  3. JSONP 只适合 GET，现代项目优先 CORS
+
+关键点
+  - 无 callback 时接近普通 JSON，不要假设一定包函数
+  - JSONP 端点可被任意网页以 script 加载，不要放敏感数据
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/jsonp/
 */
+package main
 
 import (
 	"net/http"

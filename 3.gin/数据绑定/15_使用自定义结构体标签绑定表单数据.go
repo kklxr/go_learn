@@ -1,14 +1,26 @@
 /*
-官方标题：使用自定义结构体标签绑定表单数据
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-form-data-custom-struct-tag/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：实现 binding.Binding，用 url 标签代替 form 标签。
-前置知识：接口、http.Request、结构体标签。
-易错点：官方标识符 customerTag/customerBinding 保持原样；MustBindWith 出错会自动中止；multipart 非请求不能当成错误。
+本节：自定义结构体标签绑定表单
 
-官方讲解重述：无法修改第三方结构体标签时，可自定义绑定器。Bind 先解析普通表单和 multipart，
-再由 MapFormWithTag 按 customerTag 映射，最后调用 Gin 验证器。接口要求 Name 与 Bind 两个方法。
+学什么
+  实现 binding.Binding，用 url 标签代替 form 标签绑定第三方结构体。
+
+语法
+  func (customerBinding) Name() string
+  func (customerBinding) Bind(req *http.Request, obj any) error
+  binding.MapFormWithTag(obj, req.Form, customerTag)  // customerTag = "url"
+  err := c.MustBindWith(&opt, urlBinding)
+  FieldA string `url:"field_a"`
+
+掌握
+  1. Binding 接口要 Name 与 Bind 两个方法
+  2. MapFormWithTag 按自定义 tag 名（url）映射表单
+  3. MustBindWith 出错会自动中止，handler 里直接 return
+
+关键点
+  - FormA 写成 form 标签，本绑定器仍只读 url
+  - ParseMultipartForm 遇到 ErrNotMultipart 不能当错误
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-form-data-custom-struct-tag/
 */
 package main
 

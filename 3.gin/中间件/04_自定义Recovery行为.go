@@ -1,15 +1,29 @@
-// 官方标题：自定义 Recovery 行为
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/custom-recovery/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：使用 gin.CustomRecovery 捕获 panic，并定制返回给客户端的内容。
-// 前置知识：了解 panic、类型断言和 HTTP 500。
-// 易错点：recovered 可以是任意类型，不一定是 string；恢复函数结束前应中止后续处理链。
-//
-// 官方讲解重述：默认 Recovery 会捕获 panic 并返回 500；CustomRecovery 额外把 panic 值交给
-// 自定义函数，适合上报监控、写数据库或生成统一错误响应。
-// 【易错】不要把 panic 原文直接暴露在生产响应中，它可能包含敏感信息。
+/*
+本节：自定义 Recovery 行为
+
+学什么
+  用 gin.CustomRecovery 捕获 panic，并定制 500 响应。
+
+语法
+  r.Use(gin.Logger())
+  r.Use(gin.CustomRecovery(func(c *gin.Context, recovered any) {
+    if err, ok := recovered.(string); ok {
+      c.String(http.StatusInternalServerError, fmt.Sprintf("error: %s", err))
+    }
+    c.AbortWithStatus(http.StatusInternalServerError)
+  }))
+
+掌握
+  1. 回调第二个参数 recovered 类型是 any
+  2. 示例先断言 string，再用 String 写出
+  3. 恢复函数里要 AbortWithStatus，打断后续链
+
+关键点
+  - panic(123) 不是 string，if 不进但仍会 500
+  - 生产环境不要把 panic 原文写进响应体
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/custom-recovery/
+*/
 package main
 
 import (

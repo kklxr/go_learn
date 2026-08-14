@@ -1,13 +1,26 @@
-// 官方标题：API 设计模式：URL 路径版本管理
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：通过路径区分 API 版本
-// 前置知识：REST API 与 JSON
-// 易错点：版本前缀属于公开契约
-// 官方讲解重述：URL 版本显式、路由简单且便于 curl。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：URL 路径版本
+
+学什么
+  用两个 Group 把 v1/v2 拆成不同前缀，同一资源可以返回不同 JSON 结构。
+
+语法
+  v1 := r.Group("/api/v1")
+  v1.GET("/users", handlerV1)    // /api/v1/users
+  v2 := r.Group("/api/v2")
+  v2.GET("/users", handlerV2)    // /api/v2/users
+
+掌握
+  1. 版本写在路径里，curl 一眼能看出来
+  2. 各组独立注册，handler 互不影响，便于改 v2 结构而不动 v1
+  3. 这就是 09_路由分组 在版本管理上的用法
+
+关键点
+  - /api/v1 是公开契约，上线后不要改前缀含义
+  - 路径不同就是不同路由，不会因为都叫 /users 而冲突
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (

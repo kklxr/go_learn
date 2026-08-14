@@ -1,14 +1,27 @@
-// 官方标题：中间件中的 Goroutine
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/goroutines-inside-a-middleware/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：在后台 goroutine 中安全读取请求信息，并理解为什么必须使用 c.Copy()。
-// 前置知识：了解 goroutine、time.Sleep 和请求上下文。
-// 易错点：绝不能在异步 goroutine 中持有原始 *gin.Context；副本用于只读，不应在异步任务中写响应。
-//
-// 官方讲解重述：Gin 用 sync.Pool 复用 Context。处理函数返回后，原 Context 可能立刻服务另一个请求；
-// 后台任务继续读写它会造成竞态、数据损坏或 panic。c.Copy 创建与池生命周期分离的只读快照。
+/*
+本节：中间件中的 Goroutine
+
+学什么
+  后台 goroutine 必须用 c.Copy() 读请求，不能持有原 Context。
+
+语法
+  cCp := c.Copy()
+  go func() {
+    log.Println("Done! in path " + cCp.Request.URL.Path)
+  }()
+  log.Println("Done! in path " + c.Request.URL.Path)
+
+掌握
+  1. 同步代码直接用 c；异步必须 Copy
+  2. Copy 得到与请求池分离的只读快照
+  3. 异步任务里不要用副本写响应
+
+关键点
+  - 处理函数返回后原 Context 会被复用，异步再读会竞态
+  - 副本只读，不要在 goroutine 里 cCp.JSON
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/goroutines-inside-a-middleware/
+*/
 package main
 
 import (

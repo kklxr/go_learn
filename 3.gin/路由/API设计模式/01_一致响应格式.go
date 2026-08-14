@@ -1,13 +1,30 @@
-// 官方标题：API 设计模式：一致的响应格式
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：让响应结构可预测
-// 前置知识：REST API 与 JSON
-// 易错点：omitempty 会省略空字段
-// 官方讲解重述：统一信封让客户端总能找到 data、error、meta。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：一致响应格式
+
+学什么
+  用统一信封结构体 + OK/Fail 辅助函数，所有接口按同一 JSON 形状返回。
+
+语法
+  type Response struct {
+      Success bool        `json:"success"`
+      Data    interface{} `json:"data,omitempty"`
+      Error   *ErrorInfo  `json:"error,omitempty"`
+      Meta    *Meta       `json:"meta,omitempty"`
+  }
+  OK(c, data)                              // 200 + success=true
+  Fail(c, http.StatusNotFound, "USER_NOT_FOUND", "no user with that ID")
+
+掌握
+  1. 成功走 Data，失败走 Error，客户端始终解析同一套字段
+  2. omitempty：空指针/零值字段不会出现在 JSON 里
+  3. 处理函数里不要直接 c.JSON 散写结构，统一走 OK/Fail
+
+关键点
+  - Error 必须是指针，失败时才序列化；值类型零值也会被 omitempty 丢掉
+  - id=="0" 本例用 Fail 返回 404，成功用 OK 包一层 data
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (

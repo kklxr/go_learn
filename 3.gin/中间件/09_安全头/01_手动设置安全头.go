@@ -1,16 +1,30 @@
-// 官方标题：安全头（手动设置安全头）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-headers/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：用中间件设置常见浏览器安全响应头，并校验 Host 以降低 Host Header 注入风险。
-// 前置知识：了解 HTTP 请求头、响应头以及浏览器同源安全概念。
-// 易错点：curl -I 发送 HEAD，而示例只注册 GET，因此官网预期是 404，但安全头仍会出现；HSTS 只应在 HTTPS 下启用。
-//
-// 官方讲解重述：nosniff 防 MIME 嗅探；DENY 防 iframe 点击劫持；CSP 限制资源来源；
-// HSTS 强制后续使用 HTTPS；Referrer-Policy 减少 URL 泄漏；Permissions-Policy 限制设备 API。
-// X-XSS-Protection 已被现代浏览器基本弃用，仅用于旧浏览器纵深防御。
-// 【新手理解】安全头是服务器给浏览器的一组“执行规则”，不是服务端业务鉴权的替代品。
+/*
+本节：手动设置安全头
+
+学什么
+  在中间件里校验 Host，并用 c.Header 写一组安全响应头。
+
+语法
+  r.Use(func(c *gin.Context) {
+    if c.Request.Host != expectedHost {
+      c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid host header"})
+      return
+    }
+    c.Header("X-Frame-Options", "DENY")
+    c.Next()
+  })
+
+掌握
+  1. 匿名函数可以直接传给 Use
+  2. Host 不匹配要 AbortWithStatusJSON，不要 Next
+  3. Header 必须在写响应体之前设置
+
+关键点
+  - curl -I 发 HEAD，本例只注册 GET，会 404 但仍能看到这些头
+  - 用 127.0.0.1 访问时 Host 对不上 localhost:8080，会 400
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-headers/
+*/
 package main
 
 import (

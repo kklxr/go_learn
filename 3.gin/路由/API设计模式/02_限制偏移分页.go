@@ -1,13 +1,26 @@
-// 官方标题：API 设计模式：限制/偏移分页
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：掌握 limit 与 offset
-// 前置知识：REST API 与 JSON
-// 易错点：示例忽略 Atoi 错误
-// 官方讲解重述：适合中小数据集，并把每页最大值限制为 100。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：限制/偏移分页
+
+学什么
+  用 DefaultQuery 收 limit/offset，转 int 后做每页上限裁剪。
+
+语法
+  limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
+  offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
+  if limit > 100 { limit = 100 }
+  c.JSON(200, gin.H{"data": items, "meta": gin.H{"limit": limit, "offset": offset, "total": total}})
+
+掌握
+  1. 分页参数放 query：?limit=20&offset=0
+  2. DefaultQuery 给字符串默认值，再用 strconv.Atoi 转 int
+  3. 必须给 limit 设上限，防止一次拉爆
+
+关键点
+  - 本例忽略了 Atoi 的 error，非法数字会得到 0
+  - offset 越大查询越慢，大数据集改用下一节游标分页
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (
@@ -15,6 +28,17 @@ import (
 	"net/http"
 	"strconv"
 )
+type Response struct {
+	Success bool        `json:"success"`
+	Data    interface{} `json:"data,omitempty"`
+	Meta    *Meta       `json:"meta,omitempty"`
+}
+
+type Meta struct {
+	Limit  int `json:"limit,omitempty"`
+	Offset int `json:"offset,omitempty"`
+	Total  int `json:"total,omitempty"`
+}
 
 func main() {
 	r := gin.Default()
@@ -29,13 +53,13 @@ func main() {
 
 		// articles, total := db.ListArticles(limit, offset)
 
-		c.JSON(http.StatusOK, gin.H{
-			"success": true,
-			"data":    []gin.H{}, // articles
-			"meta": gin.H{
-				"limit":  limit,
-				"offset": offset,
-				"total":  0, // total
+		c.JSON(http.StatusOK, Response{
+			Success: true,
+			Data:    []gin.H{}, // articles
+			Meta: &Meta{
+				Limit:  limit,
+				Offset: offset,
+				Total:  0, // total
 			},
 		})
 	})

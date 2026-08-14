@@ -1,13 +1,25 @@
-// 官方标题：Map 作为查询字符串或表单参数
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/map-as-querystring-or-postform/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：读取动态键值集合
-// 前置知识：Go map
-// 易错点：只支持单层方括号
-// 官方讲解重述：QueryMap/PostFormMap 把 ids[a]=1 解析成 map。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：Map 作为查询字符串或表单参数
+
+学什么
+  把 ids[a]=1234 这种动态键解析成 map[string]string。
+
+语法
+  ids := c.QueryMap("ids")          // ?ids[a]=1234&ids[b]=hello
+  names := c.PostFormMap("names")   // body: names[first]=thinkerou
+  // 结果：ids == map[a:1234 b:hello]
+
+掌握
+  1. QueryMap 读 query；PostFormMap 读 body 表单
+  2. 字段名是外层 key（"ids"），方括号里是 map 的 key
+  3. 返回类型是 map[string]string
+
+关键点
+  - 只支持单层方括号，ids[a][b] 不会变成嵌套 map
+  - shell 会解释 []，curl 的 URL 和 -d 都要加引号
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/map-as-querystring-or-postform/
+*/
 package main
 
 import (

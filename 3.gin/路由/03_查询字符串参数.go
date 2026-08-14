@@ -1,13 +1,24 @@
-// 官方标题：查询字符串参数
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/querystring-param/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：使用 Query 与 DefaultQuery
-// 前置知识：URL 查询字符串
-// 易错点：Query 缺失时返回空串
-// 官方讲解重述：查询字符串位于 ? 后；DefaultQuery 可提供默认值。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：查询字符串参数
+
+学什么
+  从 URL 的 ?key=value 读取查询参数：Query 与 DefaultQuery。
+
+语法
+  firstname := c.DefaultQuery("firstname", "Guest")  // 缺失时用默认值
+  lastname := c.Query("lastname")                    // 缺失时返回 ""
+
+掌握
+  1. c.Query("key") 等价于 c.Request.URL.Query().Get("key")
+  2. c.DefaultQuery("key", "默认值")：有值用值，没有用默认值
+  3. 查询参数在路径之后、以 ? 开头，多个用 & 连接
+
+关键点
+  - Query 缺失时返回空串，不是 error，容易当成“有这个字段”
+  - PowerShell 里含 & 的 URL 必须加引号
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/querystring-param/
+*/
 package main
 
 import (
@@ -15,17 +26,17 @@ import (
 	"net/http"
 )
 
+func welcome(c *gin.Context)  {
+	firstname := c.DefaultQuery("firstname", "Guest")
+	lastname := c.Query("lastname")
+	c.String(http.StatusOK, "Hello %s %s", firstname, lastname)
+}
 func main() {
 	router := gin.Default()
 
 	// 查询字符串参数使用已有的底层 request 对象解析。
 	// 此请求对应的 URL：/welcome?firstname=Jane&lastname=Doe
-	router.GET("/welcome", func(c *gin.Context) {
-		firstname := c.DefaultQuery("firstname", "Guest")
-		lastname := c.Query("lastname") // shortcut for c.Request.URL.Query().Get("lastname")
-
-		c.String(http.StatusOK, "Hello %s %s", firstname, lastname)
-	})
+	router.GET("/welcome", welcome)
 	router.Run(":8080")
 }
 

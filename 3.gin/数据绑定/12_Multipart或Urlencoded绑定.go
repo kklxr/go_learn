@@ -1,14 +1,24 @@
 /*
-官方标题：Multipart/Urlencoded 绑定
-来源：https://gin-gonic.com/zh-cn/docs/binding/multipart-urlencoded-binding/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：让同一登录接口自动绑定 multipart 与 urlencoded 表单。
-前置知识：HTML 表单编码类型、HTTP 401。
-易错点：字段名必须匹配 form 标签；缺必填字段是 400，凭据错误是 401，两者语义不同。
+本节：Multipart 或 Urlencoded 绑定
 
-官方讲解重述：ShouldBind 根据 Content-Type 自动选择 multipart/form-data 或
-application/x-www-form-urlencoded 绑定器。先验证输入完整性，再判断账号密码，是常见登录处理顺序。
+学什么
+  同一登录接口用 ShouldBind，自动绑定 multipart 与 urlencoded 表单。
+
+语法
+  User     string `form:"user" binding:"required"`
+  Password string `form:"password" binding:"required"`
+  err := c.ShouldBind(&form)
+
+掌握
+  1. ShouldBind 按 Content-Type 选 multipart 或 urlencoded 绑定器
+  2. 缺 required 字段返回 error，业务写 400
+  3. 绑定成功后再比账号密码；凭据错是 401，不是绑定失败
+
+关键点
+  - 字段名必须匹配 form 标签
+  - 手动写 multipart Content-Type 却漏 boundary 会解析失败，让 curl -F 自动生成
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/multipart-urlencoded-binding/
 */
 package main
 

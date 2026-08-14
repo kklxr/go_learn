@@ -1,14 +1,25 @@
 /*
-官方标题：绑定自定义反序列化器（encoding.TextUnmarshaler 示例）
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-custom-unmarshaler/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用标准 encoding.TextUnmarshaler 改写自定义类型的绑定过程。
-前置知识：Go 接口、方法集、指针接收者。
-易错点：标签必须写 parser=encoding.TextUnmarshaler；未实现接口的类型会回退到默认逻辑。
+本节：使用 TextUnmarshaler
 
-官方讲解重述：Gin v1.12 可让 URI/query 绑定调用类型的 UnmarshalText。本例把日期中的 - 换成 /；
-编译期接口断言能在方法签名写错时立刻报错。页面有两个独立 main，因此按要求拆成两个文件。
+学什么
+  自定义类型实现 encoding.TextUnmarshaler，用 parser 标签接入绑定。
+
+语法
+  func (b *Birthday) UnmarshalText(text []byte) error
+  Birthday `form:"birthday,parser=encoding.TextUnmarshaler"`
+  []Birthday `form:"birthdays,parser=encoding.TextUnmarshaler" collection_format:"csv"`
+  _ = ctx.BindQuery(&request)
+
+掌握
+  1. parser=encoding.TextUnmarshaler 才会走 UnmarshalText
+  2. 切片同样加 parser，再配 collection_format
+  3. default 值也会经过 UnmarshalText
+
+关键点
+  - 漏 parser 选项会回退默认绑定，日期里的 - 不会被替换
+  - 方法必须用指针接收者，才能改 *b
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-custom-unmarshaler/
 */
 package main
 

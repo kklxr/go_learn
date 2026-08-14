@@ -1,13 +1,28 @@
-// 官方标题：API 设计模式：过滤和排序
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：安全接收筛选排序参数
-// 前置知识：REST API 与 JSON
-// 易错点：排序字段必须允许列表验证
-// 官方讲解重述：一致的参数名让 API 可预测，允许列表防止注入。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：过滤和排序
+
+学什么
+  用 Query 收筛选/排序参数，并用允许列表校验 sort、order，防止注入。
+
+语法
+  category := c.Query("category")
+  sortBy := c.DefaultQuery("sort", "created_at")
+  order := c.DefaultQuery("order", "desc")
+  allowed := map[string]bool{"created_at": true, "price": true, "name": true}
+  if !allowed[sortBy] { sortBy = "created_at" }
+  if order != "asc" && order != "desc" { order = "desc" }
+
+掌握
+  1. 筛选值用 c.Query，可空；排序用 DefaultQuery 给默认值
+  2. sort 字段必须走允许列表，不能把用户输入直接拼进 SQL ORDER BY
+  3. order 只允许 asc / desc 两个字面量
+
+关键点
+  - 不在允许列表里的 sort 要回落到默认字段，不要原样使用
+  - 参数名保持稳定（category、min_price、sort、order），客户端才好对接
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (

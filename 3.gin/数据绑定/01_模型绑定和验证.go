@@ -1,15 +1,25 @@
 /*
-官方标题：模型绑定和验证
-来源：https://gin-gonic.com/zh-cn/docs/binding/binding-and-validation/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：理解结构体标签、自动绑定、required 验证，以及 Bind 与 ShouldBind 两组 API 的区别。
-前置知识：HTTP 的 Content-Type、JSON/XML/表单、Go 结构体与 tag。
-易错点：Content-Type 必须与请求体一致；Bind 系列出错后已写入 400，再改状态码会警告；binding:"required" 会把零值视作缺失。
+本节：模型绑定和验证
 
-官方讲解重述：Gin 可绑定 JSON、XML、YAML 和标准表单，并用 validator/v10 验证。Must bind
-（Bind、BindJSON 等）自动中止并返回 400；Should bind（ShouldBind、ShouldBindJSON 等）
-只返回 error，由业务代码决定响应。初学时优先使用 ShouldBind，错误处理更可控。嵌套结构体也要正确设置验证标签。
+学什么
+  用结构体标签把 JSON、XML、表单填进结构体，并用 binding:"required" 校验。
+
+语法
+  User string `form:"user" json:"user" xml:"user" binding:"required"`
+  err := c.ShouldBindJSON(&json)
+  err := c.ShouldBindXML(&xml)
+  err := c.ShouldBind(&form)  // 按 Content-Type 选绑定器
+
+掌握
+  1. 标签名对应请求字段；binding:"required" 把零值当缺失
+  2. ShouldBindJSON / ShouldBindXML 指定格式；ShouldBind 按 Content-Type 推断
+  3. ShouldBind 只返回 error，由业务代码决定响应
+
+关键点
+  - Content-Type 必须与请求体一致，否则选错绑定器
+  - 缺 required 字段会绑定失败，不是静默空串
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/binding-and-validation/
 */
 package main
 

@@ -1,15 +1,29 @@
-// 官方标题：使用中间件
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/using-middleware/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：掌握全局、路由级、分组级以及嵌套路由组的中间件挂载方式。
-// 前置知识：了解 gin.New、GET/POST 路由和路由分组。
-// 易错点：中间件应在需要保护的路由注册前挂载；范围越大的中间件越先进入、越后退出。
-//
-// 官方讲解重述：router.Use 作用于之后注册的全局路由；路由方法可接收路由级中间件；
-// Group.Use 只影响组内路由，嵌套组会继承父组中间件。c.Next 形成“先进后出”的洋葱模型。
-// 【新手理解】全局中间件类似前端应用级拦截器，分组中间件类似某个路由模块的守卫。
+/*
+本节：使用中间件
+
+学什么
+  在全局、分组、单路由三级分别挂中间件。
+
+语法
+  router := gin.New()
+  router.Use(gin.Logger())
+  router.Use(gin.Recovery())
+  router.GET("/benchmark", MyBenchLogger(), benchEndpoint)
+  authorized := router.Group("/")
+  authorized.Use(AuthRequired())
+  c.Next() / c.AbortWithStatusJSON(...)
+
+掌握
+  1. Use 作用于之后注册的路由；范围越大越先进入、越后退出
+  2. GET/POST 等方法可直接接收路由级中间件
+  3. 嵌套 Group 继承父组中间件
+
+关键点
+  - Use 写在路由之后，已注册路由拿不到这条中间件
+  - 认证失败要 AbortWithStatusJSON，不能再 Next
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/using-middleware/
+*/
 package main
 
 import (

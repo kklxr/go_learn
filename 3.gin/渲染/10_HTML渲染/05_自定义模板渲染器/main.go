@@ -1,17 +1,25 @@
-package main
-
 /*
-官方标题：HTML 渲染（自定义模板渲染器）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用 SetHTMLTemplate 安装自己解析的 html.Template。
-前置知识：template.ParseFiles、template.Must。
-易错点：template.Must 在解析失败时 panic；SetHTMLTemplate 应在注册/处理请求前完成。
+本节：HTML 渲染（自定义模板渲染器）
 
-官方讲解重述：除了 LoadHTMLGlob/Files，也可以自行解析模板，再把结果交给 Gin。
-【新手理解】Gin 负责渲染调用，模板如何组装可以由应用自己决定。
+学什么
+  自己 ParseFiles，再用 SetHTMLTemplate 把 *template.Template 交给 Gin。
+
+语法
+  html := template.Must(template.ParseFiles("file1", "file2"))
+  router.SetHTMLTemplate(html)
+
+掌握
+  1. 不必只用 LoadHTMLGlob/Files，可自行组装模板树
+  2. SetHTMLTemplate 安装解析结果
+  3. template.Must 解析失败会 panic
+
+关键点
+  - SetHTMLTemplate 必须在注册路由、处理请求之前完成
+  - 本例未注册业务路由，访问任意路径是 404
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
 */
+package main
 
 import (
 	"html/template"

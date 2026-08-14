@@ -1,13 +1,33 @@
-// 官方标题：路由分组：应用中间件
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/grouping-routes/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：给整组路由应用中间件
-// 前置知识：中间件基础
-// 易错点：Use 只影响对应组
-// 官方讲解重述：Group 可接收中间件，也可在组上调用 Use。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：路由分组（给分组应用中间件）
+
+学什么
+  同一前缀拆成两组：公共组不挂中间件，私有组 Use 鉴权中间件。
+
+语法
+  public := router.Group("/api")
+  public.GET("/health", healthCheck)          // /api/health，无鉴权
+
+  private := router.Group("/api")
+  private.Use(AuthRequired())                 // 只作用于该组
+  private.GET("/profile", getProfile)         // /api/profile，走中间件
+
+  // 中间件签名
+  func AuthRequired() gin.HandlerFunc {
+      return func(c *gin.Context) { c.Next() }
+  }
+
+掌握
+  1. Use 挂在 RouterGroup 上，只影响该组及其后注册的路由
+  2. 两个 Group("/api") 是两组，中间件不会串到 public
+  3. 中间件必须返回 gin.HandlerFunc，内部调 c.Next() 才进入后续处理
+
+关键点
+  - 本例 AuthRequired 只是占位，不会真正拦截未登录请求
+  - 也可以写成 router.Group("/api", AuthRequired())，效果等同 Use
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/grouping-routes/
+*/
 package main
 
 import (

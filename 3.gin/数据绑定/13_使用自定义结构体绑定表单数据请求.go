@@ -1,14 +1,25 @@
 /*
-官方标题：使用自定义结构体绑定表单数据请求
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-form-data-request-with-custom-struct/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：绑定嵌套值、嵌套指针和匿名内联结构体。
-前置知识：结构体嵌套、指针、匿名结构体。
-易错点：三种模式都使用扁平 query 名称，不需要 nested.field 前缀；官方代码使用 c.Bind，错误时会自动写 400。
+本节：用自定义结构体绑定表单
 
-官方讲解重述：Gin 会遍历结构体层次，把每个 form 标签映射到请求字段。这样复杂表单可由可复用的小结构体组成。
-嵌套指针在有数据时由 Gin 分配；响应 JSON 则体现真正的对象嵌套。
+学什么
+  绑定嵌套值、嵌套指针和匿名内联结构体；query 字段名保持扁平。
+
+语法
+  NestedStruct StructA
+  NestedStructPointer *StructA
+  NestedAnonyStruct struct { FieldX string `form:"field_x"` }
+  c.Bind(&b)
+
+掌握
+  1. 三种模式都用扁平 query 名（field_a），不需要 nested.field 前缀
+  2. Gin 遍历结构体层次，按各字段的 form 标签取值
+  3. 嵌套指针有数据时由 Gin 分配；响应 JSON 才体现对象嵌套
+
+关键点
+  - 误传 NestedStruct.FieldA 绑不上 FieldA
+  - 本课用 c.Bind：出错会自动写 400，后面的 JSON 仍可能发出
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-form-data-request-with-custom-struct/
 */
 package main
 

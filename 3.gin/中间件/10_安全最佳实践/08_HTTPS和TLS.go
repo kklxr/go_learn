@@ -1,14 +1,25 @@
-// 官方标题：安全最佳实践（HTTPS 和 TLS）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：使用 Gin autotls 通过 Let's Encrypt 自动获取证书并提供 HTTPS。
-// 前置知识：了解域名 DNS、80/443 端口和 TLS 证书。
-// 易错点：example.com 只是占位域名；本例不能直接在本机成功申请证书。HSTS 开启后浏览器会拒绝降级到 HTTP。
-//
-// 官方讲解重述：生产 Gin 应用应通过 HTTPS 提供流量，可用 autotls 自动申请和续期证书；
-// HTTPS 应与 Strict-Transport-Security 配合，防止协议降级。
+/*
+本节：HTTPS 和 TLS
+
+学什么
+  用 autotls.Run 把 Gin 引擎跑在自动申请证书的 HTTPS 上。
+
+语法
+  r := gin.Default()
+  r.GET("/", func(c *gin.Context) { c.String(200, "HTTPS is running") })
+  log.Fatal(autotls.Run(r, "example.com"))
+
+掌握
+  1. autotls.Run 接收 *gin.Engine 和域名
+  2. 证书由 Let's Encrypt 自动申请/续期
+  3. example.com 是占位，必须换成你自己的公网域名
+
+关键点
+  - 本机/内网域名申请会失败，这不是路由写错
+  - Run 失败用 log.Fatal 直接退出
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
+*/
 package main
 
 import (

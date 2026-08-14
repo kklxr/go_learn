@@ -1,15 +1,29 @@
-// 官方标题：依赖注入模式（闭包模式）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/dependency-injection/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：通过返回 gin.HandlerFunc 的闭包把数据库依赖显式传给处理函数。
-// 前置知识：了解闭包、database/sql、PostgreSQL 驱动和请求上下文。
-// 易错点：示例 DSN 是占位值；sql.Open 通常只初始化句柄，实际连接错误常在 Ping 或查询时出现。
-//
-// 官方讲解重述：闭包是最符合 Go 习惯的依赖注入方式，处理函数签名清楚表达自己依赖 *sql.DB，
-// 具有编译时类型安全并易于替换测试数据库，适合中小型应用和少量依赖。
-// 【为什么】QueryRowContext 使用 c.Request.Context，可在客户端断开时取消数据库操作。
+/*
+本节：闭包模式
+
+学什么
+  外层函数收 *sql.DB，返回 gin.HandlerFunc，注册时把依赖传进去。
+
+语法
+  func GetUserHandler(db *sql.DB) gin.HandlerFunc {
+    return func(c *gin.Context) {
+      id := c.Param("id")
+      db.QueryRowContext(c.Request.Context(), "SELECT name FROM users WHERE id = $1", id)
+    }
+  }
+  r.GET("/users/:id", GetUserHandler(db))
+
+掌握
+  1. 处理函数工厂：依赖在参数里，不塞进 Context
+  2. 路由注册写 GetUserHandler(db)，不是 GetUserHandler
+  3. 查库用 c.Request.Context()，请求取消时跟着取消
+
+关键点
+  - 漏掉工厂调用、直接把 GetUserHandler 当 HandlerFunc 会编译失败
+  - sql.Open 成功不代表能连上，Ping 失败本例返回 503
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/dependency-injection/
+*/
 package main
 
 import (

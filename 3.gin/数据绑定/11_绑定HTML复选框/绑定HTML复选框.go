@@ -1,14 +1,23 @@
 /*
-官方标题：绑定 HTML 复选框
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-html-checkbox/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：把同名复选框的多个值绑定到 []string。
-前置知识：HTML form、checkbox、模板加载。
-易错点：form:"colors[]" 必须与 HTML name="colors[]" 完全一致；未选中时浏览器不会提交该字段。
+本节：绑定 HTML 复选框
 
-官方讲解重述：多个选中的 checkbox 会提交多个同名值，Gin 将它们直接聚合为切片。
-[] 后缀是 HTML 命名约定，不是 Go 语法要求。因为示例依赖模板，页面按要求建立独立目录。
+学什么
+  把同名复选框的多个值绑定到 []string。
+
+语法
+  Colors []string `form:"colors[]"`
+  err := c.ShouldBind(&fakeForm)
+
+掌握
+  1. form:"colors[]" 必须与 HTML name="colors[]" 完全一致
+  2. 多个同名值聚合为切片；只选一个也是长度为 1 的切片
+  3. [] 是 HTML 命名约定，不是 Go 语法要求
+
+关键点
+  - 未选中时浏览器不提交该字段，切片为空
+  - 请在本目录运行，LoadHTMLGlob("templates/*") 相对工作目录查找
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-html-checkbox/
 */
 package main
 

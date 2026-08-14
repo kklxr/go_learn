@@ -1,17 +1,27 @@
-package main
-
 /*
-官方标题：HTML 渲染（自定义模板函数）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：通过 FuncMap 把 Go 函数暴露给模板，并配合自定义分隔符使用。
-前置知识：time.Time、模板管道。
-易错点：SetFuncMap 必须在 LoadHTMLFiles 前调用，否则解析模板时找不到函数。
+本节：HTML 渲染（自定义模板函数）
 
-官方讲解重述：formatAsDate 接收 time.Time 并格式化日期；模板通过管道把 .now 传给该函数。
-【新手理解】模板只负责展示，把复杂格式化逻辑留在可测试的 Go 函数中。
+学什么
+  用 SetFuncMap 把 Go 函数暴露给模板，可与 Delims 一起用。
+
+语法
+  router.Delims("{[{", "}]}")
+  router.SetFuncMap(template.FuncMap{"formatAsDate": formatAsDate})
+  router.LoadHTMLFiles("./testdata/template/raw.tmpl")
+  c.HTML(http.StatusOK, "raw.tmpl", map[string]interface{}{"now": ...})
+
+掌握
+  1. SetFuncMap 必须在 LoadHTMLFiles 之前
+  2. 模板里用管道调用：{[{ .now | formatAsDate }]}
+  3. 函数名字符串必须和模板里写的一致
+
+关键点
+  - 先加载模板再注册函数会报 function "formatAsDate" not defined
+  - Delims 同样必须在 Load 之前
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
 */
+package main
 
 import (
 	"fmt"

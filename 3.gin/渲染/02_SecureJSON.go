@@ -1,17 +1,25 @@
-package main
-
 /*
-官方标题：SecureJSON
-来源：https://gin-gonic.com/zh-cn/docs/rendering/secure-json/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：理解顶层 JSON 数组的旧式劫持风险及 SecureJSON 前缀。
-前置知识：JSON 数组、script 标签、HTTP 响应体。
-易错点：前缀只在顶层数组时出现；现代 API 通常使用 c.JSON 即可；客户端解析前需处理前缀。
+本节：SecureJSON
 
-官方讲解重述：旧浏览器曾可能把 JSON 数组当 JavaScript 执行。SecureJSON 默认在数组前加 while(1);，令 script 加载无法取得数据，也可自定义前缀。
-【新手理解】这像在数据包前加一段“只允许正规客户端拆掉”的保险封条，主要服务于旧浏览器兼容和纵深防御。
+学什么
+  用 SecureJSON 给顶层 JSON 数组加前缀，防止旧式 JSON 劫持。
+
+语法
+  router.SecureJsonPrefix(")]}'\n")   // 可选，自定义前缀
+  c.SecureJSON(http.StatusOK, names)
+
+掌握
+  1. 顶层是数组时默认前缀 while(1);
+  2. 可用 SecureJsonPrefix 改前缀
+  3. 现代 API 一般直接用 c.JSON
+
+关键点
+  - 前缀只在顶层数组时出现，对象不会加
+  - 客户端解析前必须去掉前缀，直接 JSON.parse 会失败
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/secure-json/
 */
+package main
 
 import (
 	"net/http"

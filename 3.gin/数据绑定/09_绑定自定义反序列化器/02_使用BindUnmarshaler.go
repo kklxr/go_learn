@@ -1,13 +1,25 @@
 /*
-官方标题：绑定自定义反序列化器（BindUnmarshaler 示例）
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-custom-unmarshaler/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：实现 Gin 专用 BindUnmarshaler，并理解它与 TextUnmarshaler 的优先级。
-前置知识：接口、表单绑定。
-易错点：同时实现两个接口时默认优先 BindUnmarshaler；显式 parser=encoding.TextUnmarshaler 可改变选择。
+本节：使用 BindUnmarshaler
 
-官方讲解重述：UnmarshalParam 接收 string，更贴近 Gin 表单参数；适合需要自定义错误消息或覆盖绑定行为的类型。
+学什么
+  实现 Gin 的 BindUnmarshaler（UnmarshalParam），自定义表单参数解析。
+
+语法
+  func (b *Birthday) UnmarshalParam(param string) error
+  var _ binding.BindUnmarshaler = (*Birthday)(nil)
+  Birthday `form:"birthday"`
+  _ = ctx.BindQuery(&request)
+
+掌握
+  1. UnmarshalParam 接收 string，直接改写表单参数
+  2. 实现接口后无需 parser 标签，BindQuery 会自动调用
+  3. 切片、default 值同样走 UnmarshalParam
+
+关键点
+  - 方法写在值接收者上无法改 *b
+  - 本课标签没有 parser=；那是 TextUnmarshaler 才需要
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-custom-unmarshaler/
 */
 package main
 

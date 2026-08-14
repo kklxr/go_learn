@@ -1,15 +1,26 @@
-// 官方标题：查询字符串和表单
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/query-and-post-form/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：分别读取 URL 与请求体
-// 前置知识：Query 和 PostForm
-// 易错点：二者不会交叉读取
-// 官方讲解重述：查询参数常放定位/分页，表单 body 放提交内容。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
-// c.Query("key") / c.DefaultQuery("key", "default") —— 从 URL 查询字符串读取。
-// c.PostForm("key") / c.DefaultPostForm("key", "default") —— 从 application/x-www-form-urlencoded 或 multipart/form-data 请求体读取。
+/*
+本节：查询字符串和表单
+
+学什么
+  同一请求里分别读 URL query 和 body 表单，两套 API 互不交叉。
+
+语法
+  id := c.Query("id")                         // 读 ?id=
+  page := c.DefaultQuery("page", "0")         // 读 ?page=，缺省 "0"
+  name := c.PostForm("name")                  // 读 body 表单
+  message := c.PostForm("message")
+
+掌握
+  1. Query / DefaultQuery 只读 URL 的 ? 后面
+  2. PostForm / DefaultPostForm 只读请求体
+  3. 定位/分页放 query，提交内容放 body，是常见拆法
+
+关键点
+  - 把 id 放进 -d 表单后，c.Query("id") 仍然读不到
+  - 两套 API 同名也不会互相兜底
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/query-and-post-form/
+*/
 package main
 
 import (

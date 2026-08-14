@@ -1,17 +1,25 @@
-package main
-
 /*
-官方标题：从 Reader 提供数据
-来源：https://gin-gonic.com/zh-cn/docs/rendering/serving-data-from-reader/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：使用 DataFromReader 把上游响应流式转发给客户端。
-前置知识：io.Reader、HTTP 响应头、流式传输。
-易错点：此示例运行时依赖外网；上游失败返回 503；生产代码通常应配置超时并关闭 response.Body。
+本节：从 Reader 提供数据
 
-官方讲解重述：DataFromReader 接收状态码、长度、MIME 类型、Reader 和附加响应头，不必把完整文件先读入内存，适合代理资源、动态报告和大文件。
-【新手理解】服务器像水管一样边从上游读、边向客户端写，而不是先用一个大桶装完全部内容。
+学什么
+  用 DataFromReader 把 io.Reader 流式写入响应，不必整份读进内存。
+
+语法
+  c.Status(http.StatusServiceUnavailable)
+  c.DataFromReader(http.StatusOK, contentLength, contentType, reader, extraHeaders)
+
+掌握
+  1. 五个参数：状态码、长度、MIME、Reader、附加响应头
+  2. extraHeaders 可设 Content-Disposition 等
+  3. 上游失败时本例直接 503
+
+关键点
+  - 适合代理、大文件；不要先把全部内容读进 []byte 再写
+  - 生产应设超时并关闭 response.Body（本示例未做）
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/serving-data-from-reader/
 */
+package main
 
 import (
 	"net/http"

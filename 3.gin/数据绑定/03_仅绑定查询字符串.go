@@ -1,14 +1,24 @@
 /*
-官方标题：仅绑定查询字符串
-来源：https://gin-gonic.com/zh-cn/docs/binding/only-bind-query-string/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：使用 ShouldBindQuery，理解它与 ShouldBind 的数据源差异。
-前置知识：URL 查询字符串、表单请求体。
-易错点：结构体仍使用 form 标签；请求体会被完全忽略；重复来源不会互相覆盖。
+本节：仅绑定查询字符串
 
-官方讲解重述：ShouldBindQuery 无论 HTTP 方法是什么，都只读 URL 中 ? 后的参数。
-这适合“查询条件在 URL、业务数据在请求体”的接口，可类比前端只读取 location.search 而不读取 fetch body。
+学什么
+  用 ShouldBindQuery 只读 URL 的 ? 参数，完全忽略请求体。
+
+语法
+  Name    string `form:"name"`
+  Address string `form:"address"`
+  err := c.ShouldBindQuery(&person)
+
+掌握
+  1. 结构体仍用 form 标签，不是 query 标签
+  2. 无论 GET/POST，ShouldBindQuery 都不读 body
+  3. 同名字段同时出现在 query 和 body 时，body 不会覆盖 query
+
+关键点
+  - 参数只放 body 会得到空字符串，不是绑定错误
+  - POST 时 body 里的同名字段会被完全忽略
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/only-bind-query-string/
 */
 package main
 

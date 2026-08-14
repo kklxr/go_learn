@@ -1,13 +1,33 @@
-// 官方标题：API 设计模式：基于资源的路由组织
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：按资源拆分注册函数
-// 前置知识：REST API 与 JSON
-// 易错点：实际项目应拆文件
-// 官方讲解重述：每个资源在 RouterGroup 上注册自己的 CRUD 路由。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：基于资源的路由组织
+
+学什么
+  每个资源一个 RegisterXxxRoutes(rg *gin.RouterGroup)，在组上挂自己的 CRUD。
+
+语法
+  func RegisterUserRoutes(rg *gin.RouterGroup) {
+      users := rg.Group("/users")
+      users.GET("/", listUsers)
+      users.POST("/", createUser)
+      users.GET("/:id", getUser)
+      users.PUT("/:id", updateUser)
+      users.DELETE("/:id", deleteUser)
+  }
+  api := r.Group("/api/v1")
+  RegisterUserRoutes(api)    // /api/v1/users/...
+  RegisterOrderRoutes(api)
+
+掌握
+  1. 注册函数吃 *gin.RouterGroup，不直接碰 Engine，方便嵌套版本前缀
+  2. 资源内部再 Group("/users")，CRUD 方法集中在一处
+  3. main 只负责建组并调用各 Register，不堆具体路径
+
+关键点
+  - 实际项目应按资源拆文件，本例为演示写在同一个 main
+  - DELETE 本例用 c.Status(204) 无响应体，和其他 JSON 接口不一样
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (

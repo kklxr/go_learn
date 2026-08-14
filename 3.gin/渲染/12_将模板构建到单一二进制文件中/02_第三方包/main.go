@@ -1,17 +1,28 @@
-package main
-
 /*
-官方标题：将模板构建到单一二进制文件中（使用第三方包）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/bind-single-binary-with-template/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：读懂 go-assets-builder 风格的 Assets.Files 遍历与模板解析流程。
-前置知识：io.Reader、html/template、代码生成资源表。
-易错点：官网推荐优先使用 go:embed；官方第三方示例依赖生成的 Assets，本目录用明确标注的教学桩补足该变量。
+本节：将模板构建到单一二进制（第三方包）
 
-官方讲解重述：旧方案由第三方工具把文件生成成 Go 数据，再遍历文件表、过滤 .tmpl、读取内容并按资源路径创建模板。
-【新手理解】loadTemplate 的工作相当于把生成代码中的虚拟文件逐个还原给模板引擎。
+学什么
+  遍历生成资源表 Assets.Files，按路径 Parse 后再 SetHTMLTemplate。
+
+语法
+  router := gin.New()
+  t, err := loadTemplate()
+  router.SetHTMLTemplate(t)
+  c.HTML(200, "/html/index.tmpl", nil)
+  t.New(name).Parse(string(h))   // 按资源路径建模板
+
+掌握
+  1. 旧方案把文件生成进 Go 数据，运行时遍历 Assets.Files
+  2. 过滤目录和非 .tmpl，ReadAll 后再 Parse
+  3. c.HTML 的名字是资源路径（本例 /html/index.tmpl）
+
+关键点
+  - 官网优先推荐上一节 go:embed，新项目不必走第三方生成器
+  - 模板名是资源表里的 path，不是短文件名
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/bind-single-binary-with-template/
 */
+package main
 
 import (
 	"html/template"

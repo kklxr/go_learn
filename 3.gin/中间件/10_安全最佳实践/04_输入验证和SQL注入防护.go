@@ -1,14 +1,30 @@
-// 官方标题：安全最佳实践（输入验证和 SQL 注入防护）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：用绑定标签验证输入，并理解参数化 SQL 为什么能防注入。
-// 前置知识：了解 JSON 绑定、结构体标签和 database/sql 的占位符。
-// 易错点：输入验证不能替代参数化查询；二者必须同时使用。不同数据库的占位符语法可能不同。
-//
-// 官方讲解重述：先用模型绑定限制格式和范围，再把值作为 SQL 参数传给驱动。禁止通过字符串拼接
-// 构造 SQL；无论使用 database/sql、GORM 还是 sqlx，都应使用各自的参数占位能力。
+/*
+本节：输入验证和 SQL 注入防护
+
+学什么
+  用 ShouldBindJSON 加 binding 标签拦非法输入，再拿已校验字段做事。
+
+语法
+  type CreateUser struct {
+    Username string `json:"username" binding:"required,alphanum,min=3,max=30"`
+    Email    string `json:"email"    binding:"required,email"`
+    Age      int    `json:"age"      binding:"required,gte=1,lte=130"`
+  }
+  if err := c.ShouldBindJSON(&req); err != nil {
+    c.JSON(400, gin.H{"error": err.Error()})
+  }
+
+掌握
+  1. binding 标签在绑定时校验，失败返回 error
+  2. 先判 err 再使用 req，不要绑完直接用
+  3. 本文件可运行部分只演示绑定，没有连库
+
+关键点
+  - ShouldBindJSON 失败要自己写 400，Gin 不会自动响应
+  - 校验过的字符串仍不能拼进 SQL，查询要用占位符
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
+*/
 package main
 
 import (

@@ -1,14 +1,27 @@
-// 官方标题：依赖注入模式（模式比较与测试说明）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/dependency-injection/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：比较三种注入模式，并理解如何把真实依赖替换为测试替身。
-// 前置知识：了解 httptest、测试数据库/mock，以及前面三个示例。
-// 易错点：本项目要求不写 Go 自动测试，因此官网测试代码块只作为注释完整保留，不创建 _test.go。
-//
-// 官方讲解重述：闭包与结构体都具备编译时类型安全，容易替换测试依赖；闭包适合依赖较少的
-// 小应用，结构体适合中大型应用。中间件注入适合横切状态，但类型检查发生在运行时。
+/*
+本节：模式比较与测试说明
+
+学什么
+  对照三种注入写法，并用 gin.New + ServeHTTP 做手工测试思路。
+
+语法
+  router := gin.New()
+  router.GET("/users/:id", GetUserHandler(db))
+  w := httptest.NewRecorder()
+  req, _ := http.NewRequest("GET", "/users/1", nil)
+  router.ServeHTTP(w, req)
+
+掌握
+  1. 闭包/结构体把依赖当参数或字段，编译期就能发现类型错误
+  2. 中间件注入靠字符串键和断言，错了运行时才 panic
+  3. 测试时用 New（不要 Default）再 ServeHTTP，不真听端口
+
+关键点
+  - GetUserHandler(db) 是闭包工厂调用，漏掉 (db) 无法注册
+  - 本课不写 _test.go，上面语法只在文末注释里，不能 go test
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/dependency-injection/
+*/
 package main
 
 /*

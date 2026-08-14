@@ -1,14 +1,26 @@
 /*
-官方标题：自定义验证器
-来源：https://gin-gonic.com/zh-cn/docs/binding/custom-validators/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：注册 bookabledate 字段验证器，并理解跨字段 gtfield 验证。
-前置知识：time.Time、类型断言、结构体标签。
-易错点：必须先注册再接收请求；标签名须与 RegisterValidation 一致；gtfield=CheckIn 使用 Go 字段名。
+本节：自定义验证器
 
-官方讲解重述：Gin 底层使用 validator/v10。内置规则不够时可注册 validator.Func。
-此例拒绝过去日期，同时要求 CheckOut 晚于 CheckIn。请求流：查询参数 -> 解析时间 -> 执行三项验证 -> handler 响应。
+学什么
+  注册自定义字段验证器 bookabledate，并配合跨字段 gtfield 校验日期。
+
+语法
+  v, ok := binding.Validator.Engine().(*validator.Validate)
+  v.RegisterValidation("bookabledate", bookableDate)
+  CheckIn  time.Time `form:"check_in" binding:"required,bookabledate" time_format:"2006-01-02"`
+  CheckOut time.Time `form:"check_out" binding:"required,gtfield=CheckIn,bookabledate"`
+  err := c.ShouldBindWith(&b, binding.Query)
+
+掌握
+  1. 先 RegisterValidation，标签名必须与注册名一致
+  2. gtfield=CheckIn 用的是 Go 字段名，不是 form 标签名
+  3. ShouldBindWith(..., binding.Query) 只从查询字符串绑定
+
+关键点
+  - 必须先注册再收请求，否则 bookabledate 标签无效
+  - time_format 用 Go 参考时间 2006-01-02，不是 YYYY-MM-DD
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/custom-validators/
 */
 package main
 

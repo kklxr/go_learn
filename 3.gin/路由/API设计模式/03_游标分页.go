@@ -1,13 +1,25 @@
-// 官方标题：API 设计模式：基于游标的分页
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：理解 cursor 翻页
-// 前置知识：REST API 与 JSON
-// 易错点：游标必须唯一且稳定排序
-// 官方讲解重述：避免大 offset，把末项 ID 传给下一页。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：游标分页
+
+学什么
+  用上一页最后一条的 ID 当 cursor，响应里带回 next_cursor 供下一页使用。
+
+语法
+  cursor := c.Query("cursor")                              // 空表示第一页
+  limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
+  c.JSON(200, gin.H{"data": events, "next_cursor": next})  // 空串表示没有下一页
+
+掌握
+  1. 请求：GET /api/events?cursor=100&limit=10
+  2. 服务端按 cursor 之后取 limit 条，把末项 ID 放进 next_cursor
+  3. 客户端拿 next_cursor 再请求，而不是 offset+=limit
+
+关键点
+  - 游标依赖稳定唯一排序（通常是 ID），否则会漏数据或重复
+  - next_cursor 为空表示没有更多页
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (

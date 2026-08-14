@@ -1,14 +1,27 @@
 /*
-官方标题：数组的集合格式
-来源：https://gin-gonic.com/zh-cn/docs/binding/collection-format-for-arrays/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：掌握 multi、csv、ssv、tsv、pipes 五种集合格式。
-前置知识：查询字符串、URL 编码、Go slice。
-易错点：空格、制表符和 | 在 URL/终端中可能需要编码或引号；multi 通常使用重复键。
+本节：数组的集合格式
 
-官方讲解重述：collection_format 告诉表单绑定器如何把一个或多个字符串拆成切片/数组。
-这相当于前端在解析 URLSearchParams 后，再按约定的分隔符执行 split。
+学什么
+  用 collection_format 把一个或多个字符串按约定拆成切片。
+
+语法
+  Tags   []string `form:"tags" collection_format:"csv"`     // tags=go,web
+  Labels []string `form:"labels" collection_format:"multi"` // labels=a&labels=b
+  IdsSSV []int    `form:"ids_ssv" collection_format:"ssv"`
+  IdsTSV []int    `form:"ids_tsv" collection_format:"tsv"`
+  Levels []int    `form:"levels" collection_format:"pipes"`
+  err := c.ShouldBind(&f)
+
+掌握
+  1. csv=,  multi=重复键  ssv=空格  tsv=制表符  pipes=|
+  2. 标签写在 form 字段上，配合 ShouldBind 生效
+  3. 空格、制表符、| 在 URL 里通常要编码
+
+关键点
+  - PowerShell 里含 & 或 | 的 URL 必须加引号
+  - multi 要用重复键，不是逗号分隔
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/collection-format-for-arrays/
 */
 package main
 

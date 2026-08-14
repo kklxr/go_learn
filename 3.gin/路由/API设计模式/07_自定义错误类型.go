@@ -1,13 +1,30 @@
-// 官方标题：API 设计模式：自定义错误类型
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/api-design/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：集中输出结构化错误
-// 前置知识：REST API 与 JSON
-// 易错点：中间件必须在 c.Next 后检查错误
-// 官方讲解重述：AppError 携带状态码、代码和消息，errors.As 识别类型。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：自定义错误类型
+
+学什么
+  handler 只 c.Error(err)，统一中间件在 c.Next() 之后识别 AppError 并写 JSON。
+
+语法
+  type AppError struct { Status int; Code, Message string }
+  func (e *AppError) Error() string { return e.Message }
+  _ = c.Error(ErrNotFound)           // handler 里只登记错误
+  // 中间件：
+  c.Next()
+  err := c.Errors.Last().Err
+  var appErr *AppError
+  if errors.As(err, &appErr) { c.JSON(appErr.Status, ...) }
+
+掌握
+  1. AppError 实现 error 接口，并携带 HTTP 状态码、业务 code
+  2. c.Error 把错误推进 c.Errors，不直接写响应
+  3. 错误中间件必须先 c.Next()，回来再看 c.Errors
+
+关键点
+  - 中间件写在 Next 前面会看不到后续 handler 登记的错误
+  - errors.As 要传 *AppError 指针；对不上就走 500 INTERNAL
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/api-design/
+*/
 package main
 
 import (

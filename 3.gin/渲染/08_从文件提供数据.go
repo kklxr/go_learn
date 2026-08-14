@@ -1,17 +1,26 @@
-package main
-
 /*
-官方标题：从文件提供数据
-来源：https://gin-gonic.com/zh-cn/docs/rendering/serving-data-from-file/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：区分 File、FileFromFS 与 FileAttachment。
-前置知识：文件路径、Content-Type、Content-Disposition。
-易错点：绝不能把未校验的用户输入直接传给 File/FileAttachment，否则会产生路径遍历漏洞。
+本节：从文件提供数据
 
-官方讲解重述：File 内联发送本地文件并检测类型；FileFromFS 从受约束文件系统读取；FileAttachment 设置 attachment 及下载文件名。
-【新手理解】“磁盘文件名”“URL”“用户下载时看到的名称”是三个不同概念，FileAttachment 的第二个参数只控制最后一个。
+学什么
+  在 handler 里用 File / FileFromFS / FileAttachment 按请求发文件。
+
+语法
+  c.File("local/file.go")
+  c.FileFromFS("fs/file.go", fs)
+  c.FileAttachment("local/report-2024-q1.xlsx", "quarterly-report.xlsx")
+
+掌握
+  1. File：内联发送本地文件并检测 Content-Type
+  2. FileFromFS：从受约束的 http.FileSystem 读
+  3. FileAttachment：设 attachment，第二个参数是下载文件名
+
+关键点
+  - 磁盘路径、URL、下载文件名是三件事，FileAttachment 只改最后一项
+  - 用户输入绝不能直接传给 File，会路径遍历；应约束到 FileFromFS
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/serving-data-from-file/
 */
+package main
 
 import (
 	"net/http"

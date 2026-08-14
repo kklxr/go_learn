@@ -1,13 +1,26 @@
-// 官方标题：路由分组：基本分组
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/grouping-routes/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：用共享前缀组织路由
-// 前置知识：路由注册
-// 易错点：分组不等于权限控制
-// 官方讲解重述：v1/v2 前缀集中管理版本路由。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：路由分组（基本分组）
+
+学什么
+  用 Group 抽出共享 URL 前缀，组上注册的路径会自动拼接。
+
+语法
+  v1 := router.Group("/v1")
+  v1.POST("/login", loginEndpoint)   // 实际路径 /v1/login
+  v2 := router.Group("/v2")
+  v2.POST("/login", loginEndpoint)   // 实际路径 /v2/login
+
+掌握
+  1. Group 返回 *gin.RouterGroup，注册方法与 Engine 相同（GET/POST/...）
+  2. 最终路径 = 组前缀 + 注册路径
+  3. 同一套 handler 可以挂到不同前缀上（本例 v1/v2 共用 loginEndpoint）
+
+关键点
+  - Group 只是组织路径，不等于鉴权；要鉴权看下一节 Use
+  - 组路径写成 /v1，子路径写成 /login，不要漏或重复斜杠导致 404
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/grouping-routes/
+*/
 package main
 
 import (
@@ -29,6 +42,10 @@ func readEndpoint(c *gin.Context) {
 
 func main() {
 	router := gin.Default()
+	v3 :=router.Group("/v3")
+	v3.POST("/login", loginEndpoint)
+	v3.POST("/submit", submitEndpoint)
+	v3.POST("/read", readEndpoint)
 
 	// 简单分组：v1
 	{

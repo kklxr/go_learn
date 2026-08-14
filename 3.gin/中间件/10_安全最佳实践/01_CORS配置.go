@@ -1,15 +1,29 @@
-// 官方标题：安全最佳实践（CORS 配置）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：只允许可信前端来源跨域访问 API。
-// 前置知识：了解浏览器同源策略、Origin 和预检 OPTIONS 请求。
-// 易错点：绝不能把 AllowOrigins: []string{"*"} 与 AllowCredentials: true 同时使用。
-//
-// 官方讲解重述：CORS 决定哪些外部域可从浏览器读取 API 响应。配置过宽可能让恶意网站借用
-// 已登录用户的 cookie 发起认证请求。官方建议使用经过测试的 gin-contrib/cors。
-// 【新手理解】CORS 是浏览器执行的“前端来源白名单”，不是服务器认证或防火墙。
+/*
+本节：CORS 配置
+
+学什么
+  用 gin-contrib/cors 的 cors.New 给引擎挂跨域中间件。
+
+语法
+  r.Use(cors.New(cors.Config{
+    AllowOrigins:     []string{"https://example.com"},
+    AllowMethods:     []string{"GET", "POST", "PUT", "DELETE"},
+    AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+    AllowCredentials: true,
+    MaxAge:           12 * time.Hour,
+  }))
+
+掌握
+  1. cors.Config 配置来源、方法、请求头白名单
+  2. AllowCredentials 为 true 时不能把 AllowOrigins 写成 *
+  3. Use 挂在业务路由之前
+
+关键点
+  - AllowOrigins: {"*"} 与 AllowCredentials: true 不能同时用
+  - 漏挂 cors 中间件时，浏览器跨域读不到响应
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
+*/
 package main
 
 import (

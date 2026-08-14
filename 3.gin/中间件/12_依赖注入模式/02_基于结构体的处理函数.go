@@ -1,14 +1,27 @@
-// 官方标题：依赖注入模式（基于结构体的处理函数）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/dependency-injection/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：把共享依赖放入 App 结构体，并将方法直接注册为 Gin 处理函数。
-// 前置知识：了解 Go 方法、结构体指针、slog 和 database/sql。
-// 易错点：不要每个请求创建数据库连接；结构体应在启动时构造并复用。示例 DSN 和表结构需自行准备。
-//
-// 官方讲解重述：依赖较多时，将数据库、日志器等集中到 App，相关处理函数作为 App 方法组织。
-// 它保持编译时类型安全，比把任意值塞进 gin.Context 更适合中大型应用。
+/*
+本节：基于结构体的处理函数
+
+学什么
+  把 DB/Logger 放进 App，方法直接当 gin.HandlerFunc 注册。
+
+语法
+  type App struct { DB *sql.DB; Logger *slog.Logger }
+  func (a *App) GetUser(c *gin.Context) { ... }
+  r.GET("/users/:id", app.GetUser)
+  r.POST("/users", app.CreateUser)
+  c.ShouldBindJSON(&input)
+
+掌握
+  1. 方法签名是 func(*gin.Context)，可直接注册
+  2. 依赖从 a.DB / a.Logger 取，不从 Context 断言
+  3. App 在启动时构造一次，不要每个请求 new
+
+关键点
+  - 必须注册已构造的 app.GetUser，不要对 nil 接收者调方法
+  - ShouldBindJSON 失败要自己写 400
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/dependency-injection/
+*/
 package main
 
 import (

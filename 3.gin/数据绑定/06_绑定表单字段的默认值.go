@@ -1,14 +1,26 @@
 /*
-官方标题：绑定表单字段的默认值
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-default-values/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：为缺失的标量、切片和数组表单字段设置默认值。
-前置知识：form 标签、slice/array。
-易错点：标签选项用逗号分隔，因此 multi/csv 默认值内部用分号；无效 collection_format 会绑定失败。
+本节：绑定表单字段的默认值
 
-官方讲解重述：form:"name,default=William" 在客户端没传字段时提供回退值。v1.11 起集合也支持默认值；
-multi/csv 用分号，ssv/tsv/pipes 用各自自然分隔符。客户端显式传值时，传入值优先于默认值。
+学什么
+  用 form 标签的 default 选项，给缺失的标量、切片、数组填回退值。
+
+语法
+  Name      string    `form:"name,default=William"`
+  Friends   []string  `form:"friends,default=Will;Bill"`
+  Addresses [2]string `form:"addresses,default=foo bar" collection_format:"ssv"`
+  LapTimes  []int     `form:"lap_times,default=1;2;3" collection_format:"csv"`
+  err := c.ShouldBind(&req)
+
+掌握
+  1. 客户端没传字段时用 default；显式传值则覆盖默认值
+  2. 标签选项用逗号分隔，因此 multi/csv 默认值内部用分号
+  3. ssv/tsv/pipes 的默认值用各自自然分隔符
+
+关键点
+  - multi/csv 默认值误用逗号会被当成下一个选项
+  - 无效 collection_format 会绑定失败
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-default-values/
 */
 package main
 

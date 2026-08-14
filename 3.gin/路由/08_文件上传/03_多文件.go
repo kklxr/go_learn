@@ -1,13 +1,28 @@
-// 官方标题：多文件
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/upload-file/multiple-file/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：用 MultipartForm 接收多个文件
-// 前置知识：multipart 表单
-// 易错点：所有文件使用同一字段名 files
-// 官方讲解重述：MultipartForm 按字段名分组文件，循环保存每个 FileHeader。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：多文件上传
+
+学什么
+  用 MultipartForm 解析整张表单，再按同一字段名取出多个文件。
+
+语法
+  form, err := c.MultipartForm()
+  files := form.File["files"]          // 同一字段名 files，值为切片
+  for _, file := range files {
+      dst := filepath.Join("./files/", filepath.Base(file.Filename))
+      c.SaveUploadedFile(file, dst)
+  }
+
+掌握
+  1. MultipartForm 返回 *multipart.Form，文件在 form.File
+  2. 多文件共用一个字段名，curl 多次 -F "files=@..."
+  3. filepath.Base 清理客户端文件名后再拼接保存路径
+
+关键点
+  - 字段名写错会得到 nil 切片，循环次数为 0，看起来像“成功但没保存”
+  - 先创建 ./files 目录，否则 SaveUploadedFile 会失败
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/upload-file/multiple-file/
+*/
 package main
 
 import (

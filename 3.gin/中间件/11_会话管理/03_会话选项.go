@@ -1,16 +1,31 @@
-// 官方标题：会话管理（会话选项、可用后端与 Session/JWT 对比）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/session-management/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：配置会话 cookie 的范围、寿命和安全属性，并理解选择 Session 或 JWT 的依据。
-// 前置知识：了解 Cookie Path、SameSite、HttpOnly、Secure。
-// 易错点：生产环境应始终设置 HttpOnly 和 Secure；但本地纯 HTTP 开发时 Secure cookie 不会被客户端回传。
-//
-// 官方讲解重述：Path 控制 cookie 路径范围；MaxAge 以秒计，-1 删除、0 表示浏览器会话；
-// HttpOnly 阻止 JavaScript 读取；Secure 只经 HTTPS 发送；SameSite 控制跨站行为。
-// 后端可选 Cookie、Redis、Memcached、MongoDB、PostgreSQL。Session 易撤销但多实例需共享存储；
-// JWT 无状态、适合跨微服务，但撤销更困难且令牌大小受限。
+/*
+本节：会话选项
+
+学什么
+  用 session.Options 配置 cookie 的 Path、MaxAge 和安全属性。
+
+语法
+  session := sessions.Default(c)
+  session.Options(sessions.Options{
+    Path:     "/",
+    MaxAge:   3600,
+    HttpOnly: true,
+    Secure:   true,
+    SameSite: http.SameSiteLaxMode,
+  })
+  session.Save()
+
+掌握
+  1. Options 改的是本次要写出的 cookie 属性
+  2. MaxAge 单位秒；要触发写 cookie 仍需 Set + Save
+  3. SameSite 用 net/http 的 SameSiteLaxMode 等常量
+
+关键点
+  - Secure: true 时纯 HTTP 客户端不会回传该 cookie
+  - 只改 Options 不 Set/Save，响应里可能没有 Set-Cookie
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/session-management/
+*/
 package main
 
 import (

@@ -1,15 +1,28 @@
-// 官方标题：文件上传
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/upload-file/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：认识三种上传 API 与 multipart 内存阈值。
-// 前置知识：multipart/form-data 表单。
-// 易错点：不能信任客户端报告的 file.Filename；MaxMultipartMemory 不是请求体总大小限制。
-//
-// 官方讲解重述：c.FormFile 按字段名读取单文件，c.MultipartForm 解析完整表单，
-// c.SaveUploadedFile 将文件保存到指定路径。Gin 默认为 multipart 解析使用 32 MiB 内存阈值，
-// 超过阈值的部分会写入磁盘临时文件。
-// 【新手理解】内存阈值控制“解析时放在哪里”，真正限制上传总大小请学习“限制上传大小”子页。
+/*
+本节：文件上传（总览）
+
+学什么
+  认识三种上传 API，以及 MaxMultipartMemory 这个「解析内存阈值」。
+  真正收文件看 02_单文件 / 03_多文件；硬限制看 04_限制上传大小。
+
+语法
+  router := gin.Default()
+  router.MaxMultipartMemory = 8 << 20  // 8 MiB；默认 32 MiB
+  router.Run(":8080")
+  // 后续节才会用到：
+  //   c.FormFile("file") / c.MultipartForm() / c.SaveUploadedFile(file, dst)
+
+掌握
+  1. FormFile 按字段名取一个文件；MultipartForm 解析整张表单再取切片
+  2. SaveUploadedFile 把 FileHeader 写到指定路径
+  3. MaxMultipartMemory 控制「解析时放内存还是临时文件」，不是上传总大小上限
+
+关键点
+  - 超过内存阈值的部分进磁盘临时文件，请求仍会成功解析
+  - 不要信任 file.Filename，保存前用 filepath.Base 清理
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/upload-file/
+*/
 package main
 
 import (

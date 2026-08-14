@@ -1,17 +1,25 @@
-package main
-
 /*
-官方标题：HTML 渲染（自定义分隔符）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：在加载模板前通过 Delims 更换模板定界符。
-前置知识：Go 模板语法。
-易错点：Delims 必须在 LoadHTMLGlob 之前调用；模板也必须改用相同定界符。
+本节：HTML 渲染（自定义分隔符）
 
-官方讲解重述：自定义定界符可避免 Go 模板的 {{ }} 与前端框架语法冲突。
-【为便于运行补充】官网仅给三行核心片段，这里补齐 package、import、main 和启动语句。
+学什么
+  在加载模板前用 Delims 把 {{ }} 换成自定义定界符。
+
+语法
+  router.Delims("{[{", "}]}")
+  router.LoadHTMLGlob("templates/*")
+
+掌握
+  1. Delims(left, right) 改模板定界符
+  2. 必须在 LoadHTMLGlob 之前调用
+  3. 模板正文也必须用同一对定界符
+
+关键点
+  - 先 Load 再 Delims 无效，解析时仍按默认 {{ }}
+  - 模板仍写 {{ .name }} 时不会被自定义分隔符解析
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
 */
+package main
 
 import "github.com/gin-gonic/gin"
 

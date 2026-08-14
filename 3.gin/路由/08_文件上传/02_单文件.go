@@ -1,13 +1,26 @@
-// 官方标题：单文件
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/upload-file/single-file/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：用 FormFile 接收并保存单文件
-// 前置知识：字段名必须是 file
-// 易错点：必须清理客户端文件名
-// 官方讲解重述：FormFile 获取文件头，SaveUploadedFile 保存；超出内存阈值的部分进入临时文件。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：单文件上传
+
+学什么
+  用 FormFile 按字段名接收一个文件，再用 SaveUploadedFile 保存。
+
+语法
+  router.MaxMultipartMemory = 8 << 20
+  file, err := c.FormFile("file")           // 字段名必须与表单一致
+  log.Println(file.Filename, file.Size)
+  c.SaveUploadedFile(file, dst)             // dst 是保存路径
+
+掌握
+  1. FormFile("file") 的参数是表单字段名，不是文件名
+  2. 返回 *multipart.FileHeader，含 Filename、Size
+  3. curl 用 -F "file=@路径" 发送 multipart
+
+关键点
+  - 保存路径不要直接拼 file.Filename，先 filepath.Base
+  - 本例保存代码被注释了，先确认 files 目录存在再打开
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/upload-file/single-file/
+*/
 package main
 
 import (

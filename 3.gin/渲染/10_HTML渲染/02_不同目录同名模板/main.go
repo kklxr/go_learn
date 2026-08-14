@@ -1,17 +1,26 @@
-package main
-
 /*
-官方标题：HTML 渲染（在不同目录中使用同名模板）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用 define 的相对路径名称区分同名模板。
-前置知识：模板 define/end、递归 glob。
-易错点：必须用 {{ define "posts/index.tmpl" }} 包裹；只写 index.tmpl 会发生命名冲突。
+本节：HTML 渲染（不同目录同名模板）
 
-官方讲解重述：LoadHTMLGlob 使用递归通配模式加载 templates 的子目录模板，通过相对路径模板名分别渲染 posts 和 users 页面。
-【新手理解】文件都叫 index.tmpl，目录路径就是它们的“姓”，可避免撞名。
+学什么
+  递归加载子目录模板，用相对路径名区分同名 index.tmpl。
+
+语法
+  router.LoadHTMLGlob("templates/**/*")
+  c.HTML(http.StatusOK, "posts/index.tmpl", gin.H{"title": "Posts"})
+  c.HTML(http.StatusOK, "users/index.tmpl", gin.H{"title": "Users"})
+
+掌握
+  1. **/* 递归匹配子目录
+  2. 模板文件须用 {{ define "posts/index.tmpl" }} 包住
+  3. c.HTML 的名字必须是这条相对路径名
+
+关键点
+  - 只写 index.tmpl 会命名冲突
+  - 漏写 define/end 时 Gin 找不到相对路径名
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
 */
+package main
 
 import (
 	"net/http"

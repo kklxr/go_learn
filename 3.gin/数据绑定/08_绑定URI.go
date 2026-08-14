@@ -1,14 +1,25 @@
 /*
-官方标题：绑定 URI
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-uri/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：把路径参数绑定到 Person，并一次完成 required、uuid 验证。
-前置知识：Gin :name 路径参数、UUID。
-易错点：uri 标签必须与路由参数同名；not-uuid 会在进入业务逻辑前验证失败。
+本节：绑定 URI
 
-官方讲解重述：ShouldBindUri 读取路由已经匹配出的参数，按 uri 标签填充结构体，再执行 binding 验证。
-它把多个 c.Param 调用集中成一个有类型、可验证的输入对象。
+学什么
+  用 ShouldBindUri 把路径参数填进结构体，并一次做 required、uuid 验证。
+
+语法
+  ID   string `uri:"id" binding:"required,uuid"`
+  Name string `uri:"name" binding:"required"`
+  route.GET("/:name/:id", handler)
+  err := c.ShouldBindUri(&person)
+
+掌握
+  1. uri 标签名必须与路由 :param 同名（含大小写）
+  2. 绑定后再跑 binding 标签，非法 uuid 直接失败
+  3. 多个路径参数集中到一个可验证的结构体
+
+关键点
+  - uri:"ID" 对不上 :id，字段绑不上
+  - not-uuid 会在进入业务逻辑前验证失败
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-uri/
 */
 package main
 

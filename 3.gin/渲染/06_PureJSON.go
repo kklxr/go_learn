@@ -1,17 +1,25 @@
-package main
-
 /*
-官方标题：PureJSON
-来源：https://gin-gonic.com/zh-cn/docs/rendering/pure-json/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：对比标准 JSON 的 HTML 转义与 PureJSON 的原样输出。
-前置知识：JSON、HTML 特殊字符、XSS 基础。
-易错点：PureJSON 不代表更“正确”；若响应嵌入 HTML，保留 <、>、& 会减少一层保护。
+本节：PureJSON
 
-官方讲解重述：标准编码会把 HTML 特殊字符转成 Unicode 转义；PureJSON 关闭 HTML 转义，适合明确期望原字符的纯 API。v1.11+ 还提供 AbortWithStatusPureJSON。
-【新手理解】两条响应解析成对象后值相同，区别主要在 HTTP 原始正文。
+学什么
+  对比 c.JSON 转义 HTML 字符与 c.PureJSON 原样输出。
+
+语法
+  c.JSON(http.StatusOK, gin.H{"html": "<b>Hello, world!</b>"})
+  c.PureJSON(http.StatusOK, gin.H{"html": "<b>Hello, world!</b>"})
+
+掌握
+  1. 标准 JSON 把 < > & 转成 \u003c 等
+  2. PureJSON 关闭 HTML 转义，正文保留原字符
+  3. 解码后的对象值相同，差别在原始响应体
+
+关键点
+  - 响应要嵌进 HTML 时，PureJSON 少一层转义保护
+  - 对比必须看原始正文，不要只看 JSON.parse 结果
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/pure-json/
 */
+package main
 
 import (
 	"net/http"

@@ -1,14 +1,27 @@
-// 官方标题：安全最佳实践（可信代理）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：只信任已知反向代理提供的客户端 IP 请求头。
-// 前置知识：了解反向代理、X-Forwarded-For 和 CIDR。
-// 易错点：信任所有代理会让攻击者伪造客户端 IP，从而绕过限流或 IP 访问控制；必须处理 SetTrustedProxies 的错误。
-//
-// 官方讲解重述：应用位于代理或负载均衡器后时，应显式告诉 Gin 哪些代理可信。官方代码块只给
-// SetTrustedProxies 调用，下面保留该调用并补充最小服务。
+/*
+本节：可信代理
+
+学什么
+  用 SetTrustedProxies 限制谁能影响 c.ClientIP()。
+
+语法
+  router := gin.Default()
+  if err := router.SetTrustedProxies([]string{"10.0.0.1", "192.168.1.0/24"}); err != nil {
+    log.Fatal(err)
+  }
+  c.JSON(200, gin.H{"client_ip": c.ClientIP()})
+
+掌握
+  1. 只把已知反向代理 IP/CIDR 放进列表
+  2. ClientIP 根据可信代理决定是否信 X-Forwarded-For
+  3. SetTrustedProxies 返回 error，要处理
+
+关键点
+  - 本机不在列表时，伪造的 X-Forwarded-For 不会变成 ClientIP
+  - 列表写成 0.0.0.0/0 等于谁都能声明客户端 IP
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
+*/
 package main
 
 import (

@@ -1,17 +1,28 @@
-package main
-
 /*
-官方标题：HTML 渲染（从 http.FileSystem 加载模板，v1.11+）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用 go:embed、fs.Sub 和 LoadHTMLFS 加载嵌入模板。
-前置知识：embed.FS、http.FileSystem。
-易错点：go:embed 必须紧邻包级变量；模板文件必须在编译时存在。
+本节：HTML 渲染（从 FileSystem 加载模板）
 
-官方讲解重述：模板由 http.FileSystem 提供时使用 LoadHTMLFS。fs.Sub 去掉 templates 前缀，使匹配模式和模板名更清晰。
-【新手理解】模板会进入程序二进制，运行时无需再从磁盘寻找它。
+学什么
+  用 go:embed、fs.Sub 和 LoadHTMLFS 从 http.FileSystem 加载模板。
+
+语法
+  //go:embed templates
+  var tmplFS embed.FS
+  sub, _ := fs.Sub(tmplFS, "templates")
+  r.LoadHTMLFS(http.FS(sub), "**/*.tmpl")
+  c.HTML(http.StatusOK, "index.tmpl", gin.H{"title": "From FS"})
+
+掌握
+  1. LoadHTMLFS 从 http.FileSystem 读模板（v1.11+）
+  2. fs.Sub 去掉 templates 前缀，匹配模式和模板名更干净
+  3. 模板编进二进制，运行时不必再带磁盘文件
+
+关键点
+  - //go:embed 必须紧邻包级变量，中间不能插别的声明
+  - 编译时模板文件必须存在，否则 embed 匹配失败
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/html-rendering/
 */
+package main
 
 import (
 	"embed"

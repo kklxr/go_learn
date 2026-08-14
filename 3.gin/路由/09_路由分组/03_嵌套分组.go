@@ -1,13 +1,27 @@
-// 官方标题：路由分组：嵌套分组
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/grouping-routes/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：组合多级 URL 前缀
-// 前置知识：路由分组
-// 易错点：每一级继承父级前缀
-// 官方讲解重述：最终路径是 /api/v1/users 等，多级分组保持作用域清晰。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：路由分组（嵌套分组）
+
+学什么
+  在 Group 上再 Group，每一级继承父前缀，拼出多级路径。
+
+语法
+  api := router.Group("/api")
+  v1 := api.Group("/v1")
+  users := v1.Group("/users")
+  users.GET("/", listUsers)       // /api/v1/users/
+  users.GET("/:id", getUser)      // /api/v1/users/:id
+
+掌握
+  1. 最终路径 = 各级前缀按声明顺序拼接
+  2. 子组仍是 *gin.RouterGroup，可继续嵌套或 Use 中间件
+  3. :id 路径参数在最内层注册，用 c.Param("id") 读取
+
+关键点
+  - 漏写某一级前缀，路径就会少一段，表现为 404
+  - GET "/" 在组 /users 上是 /users/，没有尾斜杠的 /users 不一定匹配
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/grouping-routes/
+*/
 package main
 
 import (

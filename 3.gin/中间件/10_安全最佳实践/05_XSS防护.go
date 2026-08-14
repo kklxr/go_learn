@@ -1,14 +1,26 @@
-// 官方标题：安全最佳实践（XSS 防护）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：正确返回不可信输入，理解 JSON Content-Type、SecureJSON 与 nosniff 的作用。
-// 前置知识：了解 XSS、HTML 转义、JSON 和响应 Content-Type。
-// 易错点：不要用 c.String 返回结构化用户数据；SecureJSON 主要针对 JSON 劫持，不替代输入验证和 CSP。
-//
-// 官方讲解重述：html/template 默认转义 HTML；API 应使用 c.JSON，让 Gin 自动设置 JSON Content-Type。
-// c.SecureJSON 会添加 while(1); 前缀以防 JSON 劫持；nosniff 阻止浏览器把响应猜成 HTML。
+/*
+本节：XSS 防护
+
+学什么
+  用 c.JSON / c.SecureJSON 回用户输入，并手动补 nosniff 头。
+
+语法
+  userInput := c.Query("input")
+  c.JSON(200, gin.H{"input": userInput})
+  c.SecureJSON(200, gin.H{"data": userInput})
+  c.Header("X-Content-Type-Options", "nosniff")
+
+掌握
+  1. 结构化数据用 c.JSON，不要用 c.String
+  2. SecureJSON 会加 while(1); 前缀
+  3. Header 要在写 body 之前调用
+
+关键点
+  - JSON 里出现 script 标签字符串不等于浏览器会执行
+  - SecureJSON 防的是 JSON 劫持，不替代绑定校验
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
+*/
 package main
 
 import "github.com/gin-gonic/gin"

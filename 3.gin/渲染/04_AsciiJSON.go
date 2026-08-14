@@ -1,17 +1,25 @@
-package main
-
 /*
-官方标题：AsciiJSON
-来源：https://gin-gonic.com/zh-cn/docs/rendering/ascii-json/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：观察非 ASCII 与 HTML 特殊字符如何转成 Unicode 转义序列。
-前置知识：UTF-8、JSON 字符串、Unicode 转义。
-易错点：\uXXXX 不是乱码，客户端解析 JSON 后仍得到原字符；现代 API 一般直接用 c.JSON。
+本节：AsciiJSON
 
-官方讲解重述：AsciiJSON 产生只含 7 位 ASCII 字符的响应，适合老旧传输层、只接收 ASCII 的消费者或嵌入 ASCII 环境。它也会转义 <、>、&。
-【新手理解】网络里传的是转义写法，JSON 解码后应用拿到的依然是“GO语言”和“<br>”。
+学什么
+  用 AsciiJSON 把非 ASCII 和 HTML 特殊字符转成 Unicode 转义。
+
+语法
+  c.AsciiJSON(http.StatusOK, data)
+  // 输出：{"lang":"GO\u8bed\u8a00","tag":"\u003cbr\u003e"}
+
+掌握
+  1. 响应体只含 7 位 ASCII
+  2. 中文变成 \uXXXX，< > & 也会转义
+  3. JSON 解码后仍是原字符；现代 API 一般用 c.JSON
+
+关键点
+  - \uXXXX 不是乱码，是 ASCII 安全写法
+  - 和 c.JSON 的差别在原始正文，不在解码后的值
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/ascii-json/
 */
+package main
 
 import (
 	"net/http"

@@ -1,17 +1,28 @@
-package main
-
 /*
-官方标题：将模板构建到单一二进制文件中（使用 //go:embed，推荐）
-来源：https://gin-gonic.com/zh-cn/docs/rendering/bind-single-binary-with-template/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用 Go 标准库 embed 将模板编译进可执行文件。
-前置知识：embed.FS、template.ParseFS。
-易错点：go:embed 指令不能与变量隔开；匹配不到模板会在编译时报错；template 名必须与 c.HTML 一致。
+本节：将模板构建到单一二进制（go:embed）
 
-官方讲解重述：Go 1.16 起无需第三方工具即可嵌入文件。ParseFS 从嵌入文件系统解析模板，SetHTMLTemplate 把结果交给 Gin。
-【新手理解】编译后只分发一个 exe，模板不会因漏复制而丢失。
+学什么
+  用 embed.FS + ParseFS + SetHTMLTemplate 把模板编进可执行文件。
+
+语法
+  //go:embed templates/*
+  var templateFS embed.FS
+  t := template.Must(template.ParseFS(templateFS, "templates/*.tmpl"))
+  router.SetHTMLTemplate(t)
+  c.HTML(http.StatusOK, "index.tmpl", nil)
+
+掌握
+  1. ParseFS 从嵌入文件系统解析，不再读磁盘
+  2. SetHTMLTemplate 把结果交给 Gin
+  3. c.HTML 的模板名必须和 ParseFS 得到的名字一致
+
+关键点
+  - //go:embed 必须紧贴包级变量
+  - 模板 define 名和 c.HTML 第二个参数不一致会 500
+
+对照：https://gin-gonic.com/zh-cn/docs/rendering/bind-single-binary-with-template/
 */
+package main
 
 import (
 	"embed"

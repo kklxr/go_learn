@@ -1,13 +1,25 @@
-// 官方标题：Multipart/Urlencoded 表单
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/multipart-urlencoded-form/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：读取两类表单字段
-// 前置知识：POST 与 Content-Type
-// 易错点：PostForm 不读取 URL 查询参数
-// 官方讲解重述：PostForm 与 DefaultPostForm 同时支持 urlencoded 和 multipart 表单。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：Multipart / Urlencoded 表单
+
+学什么
+  用 PostForm / DefaultPostForm 读请求体里的表单字段。
+
+语法
+  message := c.PostForm("message")
+  nick := c.DefaultPostForm("nick", "anonymous")  // 缺失时用默认值
+  c.JSON(200, gin.H{"message": message, "nick": nick})
+
+掌握
+  1. PostForm 同时支持 application/x-www-form-urlencoded 和 multipart/form-data
+  2. DefaultPostForm 与 DefaultQuery 用法对称，只是数据来源是 body
+  3. curl -d 发 urlencoded；curl -F 发 multipart，本例两种都能读
+
+关键点
+  - PostForm 不读 URL 查询参数，?nick=xx 对它无效
+  - Content-Type 必须和请求体编码一致，否则读到空
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/multipart-urlencoded-form/
+*/
 package main
 
 import (

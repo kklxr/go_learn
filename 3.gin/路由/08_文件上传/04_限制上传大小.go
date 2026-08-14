@@ -1,13 +1,28 @@
-// 官方标题：限制上传大小
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/upload-file/limit-bytes/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：用 MaxBytesReader 设置硬上限
-// 前置知识：请求体读取器
-// 易错点：MaxMultipartMemory 不是请求总大小硬限制
-// 官方讲解重述：MaxBytesReader 超限即停止；ParseMultipartForm 触发读取并识别 MaxBytesError。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：限制上传大小
+
+学什么
+  用 MaxBytesReader 给请求体加硬上限，超限返回 413。
+
+语法
+  c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, MaxUploadSize)
+  err := c.Request.ParseMultipartForm(MaxUploadSize)
+  if _, ok := err.(*http.MaxBytesError); ok {
+      c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": "file too large"})
+  }
+  file, _, err := c.Request.FormFile("file")
+
+掌握
+  1. MaxBytesReader 包装 Body，读超字节数就停
+  2. ParseMultipartForm 才会真正读 body，并可能返回 *http.MaxBytesError
+  3. 超限用 413（StatusRequestEntityTooLarge），不是 400
+
+关键点
+  - MaxMultipartMemory 只是解析内存阈值，挡不住超大上传
+  - multipart 边界本身也占字节，临界大小的文件可能被判超限
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/upload-file/limit-bytes/
+*/
 package main
 
 import (

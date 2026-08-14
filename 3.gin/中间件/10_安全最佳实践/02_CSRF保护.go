@@ -1,17 +1,29 @@
-// 官方标题：安全最佳实践（CSRF 保护）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：为依赖 cookie 认证的状态变更请求添加 CSRF 令牌校验。
-// 前置知识：了解 cookie 会被浏览器自动携带，以及 GET/POST 的区别。
-// 易错点：会话密钥和 CSRF 密钥必须来自安全配置；POST 时必须携带中间件要求的令牌。
-//
-// 官方文档已知问题：截至同步日期，官网引用的 github.com/gin-contrib/csrf 仓库不存在，
-// 因此下面的官方代码无法下载该依赖。这里仍原样保留官方 API，便于对照文档，不伪造替代实现。
-//
-// 官方讲解重述：CSRF 利用浏览器自动携带 cookie 的行为，诱导已登录用户发出非本人意愿的请求。
-// 依赖 cookie 的 POST/PUT/DELETE 端点需要令牌保护；仅使用 Authorization Bearer 的 API 通常不受此攻击。
+/*
+本节：CSRF 保护
+
+学什么
+  先挂 sessions，再用 csrf.Middleware 校验状态变更请求。
+
+语法
+  store := cookie.NewStore([]byte("session-secret"))
+  r.Use(sessions.Sessions("mysession", store))
+  r.Use(csrf.Middleware(csrf.Options{
+    Secret: "csrf-token-secret",
+    ErrorFunc: func(c *gin.Context) { c.String(403, "CSRF token mismatch"); c.Abort() },
+  }))
+  token := csrf.GetToken(c)
+
+掌握
+  1. CSRF 中间件依赖同一套 session cookie
+  2. GET 用 GetToken 取令牌，POST 必须带上
+  3. 校验失败走 ErrorFunc，里面要 Abort
+
+关键点
+  - 不带令牌的 POST 会 403，处理函数不会执行
+  - 当前 github.com/gin-contrib/csrf 仓库可能不存在，对照文档即可
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/security-guide/
+*/
 package main
 
 import (

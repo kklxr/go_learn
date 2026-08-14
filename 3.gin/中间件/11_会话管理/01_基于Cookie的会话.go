@@ -1,15 +1,29 @@
-// 官方标题：会话管理（基于 Cookie 的会话）
-// 来源 URL：https://gin-gonic.com/zh-cn/docs/middleware/session-management/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-//
-// 学习目标：使用 gin-contrib/sessions 跨请求保存登录用户，并完成登录、查看资料和退出流程。
-// 前置知识：了解 HTTP 无状态、Cookie 以及 curl cookie jar。
-// 易错点：每次修改会话后必须 session.Save()；示例密钥仅用于学习，生产环境必须使用强随机密钥并安全保存。
-//
-// 官方讲解重述：HTTP 请求彼此独立，会话通过 cookie 识别回访用户。最简单的后端把会话数据
-// 存在经过签名/加密的 cookie 中，适合小型数据；客户端会在后续请求自动带回 cookie。
-// 【新手理解】session.Set 只改内存中的当前会话，Save 才真正把变化写入响应 cookie。
+/*
+本节：基于 Cookie 的会话
+
+学什么
+  用 sessions.Sessions 中间件跨请求存取值，完成登录/资料/退出。
+
+语法
+  store := cookie.NewStore([]byte("your-secret-key"))
+  r.Use(sessions.Sessions("mysession", store))
+  session := sessions.Default(c)
+  session.Set("user", "john")
+  user := session.Get("user")
+  session.Clear()
+  session.Save()
+
+掌握
+  1. 先 NewStore 再 Use(Sessions(名称, store))
+  2. 处理函数里 Default(c) 拿到当前会话
+  3. Set/Clear 后必须 Save 才会写入响应 cookie
+
+关键点
+  - 不 Save，下次请求 Get 仍是旧值
+  - Get 未登录时返回 nil，要先判空再当字符串用
+
+对照：https://gin-gonic.com/zh-cn/docs/middleware/session-management/
+*/
 package main
 
 import (

@@ -1,0 +1,8 @@
+go 1.25.1
+
+use (
+	./1.base
+	./2.backend
+	./3.gin
+	./4.project
+)

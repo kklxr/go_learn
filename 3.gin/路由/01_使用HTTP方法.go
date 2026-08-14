@@ -1,12 +1,31 @@
-// 官方标题：使用 HTTP 方法
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/http-method/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：理解 HTTP 方法与 Gin 路由注册方法的一一对应关系。
-// 前置知识：HTTP 请求由“方法 + URL”共同确定。
-// 易错点：HEAD 不返回响应体；请求方法不匹配时即使路径相同也会 404。
-// 官方讲解重述：GET 获取、POST 创建、PUT 替换、PATCH 局部更新、DELETE 删除，
-// HEAD 只请求响应头，OPTIONS 描述通信选项。【新手理解】URL 是地址，方法是动作。
+/*
+本节：使用 HTTP 方法
+
+学什么
+  用 router.METHOD(path, handler) 按 HTTP 动词注册路由。
+
+语法
+  router := gin.Default()
+  router.GET("/someGet", getting)
+  router.POST("/somePost", posting)
+  router.PUT("/somePut", putting)
+  router.PATCH("/somePatch", patching)
+  router.DELETE("/someDelete", deleting)
+  router.HEAD("/someHead", head)
+  router.OPTIONS("/someOptions", options)
+  // handler 签名：func(c *gin.Context)
+
+掌握
+  1. 七种注册方法与 HTTP 动词一一对应
+  2. 处理函数必须是 gin.HandlerFunc，即 func(*gin.Context)
+  3. 同一路径 + 不同方法 = 不同路由
+
+关键点
+  - 方法不匹配会 404（不是 405），即使路径写对了
+  - HEAD 处理函数只写状态码，不要写响应体
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/http-method/
+*/
 package main
 
 import (
@@ -21,6 +40,7 @@ func deleting(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"method": "DELETE"})
 func patching(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"method": "PATCH"}) }
 func head(c *gin.Context)     { c.Status(http.StatusOK) }
 func options(c *gin.Context)  { c.Status(http.StatusOK) }
+func health(c *gin.Context)  { c.JSON(http.StatusOK, gin.H{"status": "ok"}) }
 
 func main() {
 	// 创建带默认中间件的 Gin 路由器：日志和 Recovery（无崩溃）中间件。
@@ -33,6 +53,7 @@ func main() {
 	router.PATCH("/somePatch", patching)
 	router.HEAD("/someHead", head)
 	router.OPTIONS("/someOptions", options)
+	router.GET("/health", health)
 	// 默认监听 :8080，除非定义了 PORT 环境变量。
 	router.Run()
 	// router.Run(":3000") // 使用硬编码端口。

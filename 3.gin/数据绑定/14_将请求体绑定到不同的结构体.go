@@ -1,14 +1,24 @@
 /*
-官方标题：将请求体绑定到不同的结构体
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-body-into-different-structs/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用 ShouldBindBodyWith 对同一请求体尝试多种结构体。
-前置知识：io.ReadCloser、JSON、结构体验证。
-易错点：普通 ShouldBind 会消费 body；缓存有轻微性能成本，仅在确需多次绑定时使用；Query/Form 等不读 body，无此问题。
+本节：将请求体绑定到不同结构体
 
-官方讲解重述：请求体像只能读一次的流。ShouldBindBodyWith 第一次读取后把字节缓存到 Context，
-第二次绑定复用缓存。本例先尝试 formA，再尝试 formB；都不匹配才返回 400。
+学什么
+  用 ShouldBindBodyWith 对同一请求体尝试多种结构体，避免 body 只能读一次。
+
+语法
+  Foo string `json:"foo" xml:"foo" binding:"required"`
+  errA := c.ShouldBindBodyWith(&objA, binding.JSON)
+  errB := c.ShouldBindBodyWith(&objB, binding.JSON)
+
+掌握
+  1. 第一次 ShouldBindBodyWith 读 body 并缓存到 Context
+  2. 第二次复用缓存，不会 EOF
+  3. 先试 formA 再试 formB，都不匹配才 400
+
+关键点
+  - 普通 ShouldBind 会消费 body，第二次再绑会读到 EOF
+  - 仅多次绑 body 时才需要 BodyWith；Query/Form 不读 body
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-body-into-different-structs/
 */
 package main
 

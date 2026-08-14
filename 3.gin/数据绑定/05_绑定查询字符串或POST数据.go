@@ -1,14 +1,23 @@
 /*
-官方标题：绑定查询字符串或 POST 数据
-来源：https://gin-gonic.com/zh-cn/docs/binding/bind-query-or-post/
-同步日期：2026-07-22
-适用版本：Gin v1.12.0
-学习目标：用同一处理函数按方法和 Content-Type 自动绑定 query、表单或 JSON。
-前置知识：GET/POST、Content-Type、Go 时间格式。
-易错点：time_format 不是 YYYY-MM-DD；Go 固定用 2006-01-02。time_utc:"1" 令结果为 UTC。
+本节：绑定查询字符串或 POST 数据
 
-官方讲解重述：GET 时 ShouldBind 读取 query；POST/PUT 时根据 Content-Type 选择 JSON、XML、
-urlencoded 或 multipart。绑定后都进入同一 startPage，减少手工分支。
+学什么
+  同一 handler 用 ShouldBind：GET 读 query，POST 按 Content-Type 读表单或 JSON。
+
+语法
+  Birthday time.Time `form:"birthday" time_format:"2006-01-02" time_utc:"1"`
+  err := c.ShouldBind(&person)
+
+掌握
+  1. GET 时 ShouldBind 读查询字符串；POST 时按 Content-Type 选绑定器
+  2. time_format 必须用 Go 参考时间 2006-01-02
+  3. time_utc:"1" 把解析结果定为 UTC
+
+关键点
+  - 日期写成 YYYY-MM-DD 作为格式串会解析失败
+  - JSON 漏 Content-Type 会当表单绑，birthday 对不上
+
+对照：https://gin-gonic.com/zh-cn/docs/binding/bind-query-or-post/
 */
 package main
 

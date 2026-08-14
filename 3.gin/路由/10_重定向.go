@@ -1,13 +1,26 @@
-// 官方标题：重定向
-// 来源：https://gin-gonic.com/zh-cn/docs/routing/redirects/
-// 同步日期：2026-07-22
-// 适用版本：Gin v1.12.0
-// 学习目标：区分 HTTP 与内部重定向
-// 前置知识：3xx 与 Location
-// 易错点：POST 慎用 301；HandleContext 不发 3xx
-// 官方讲解重述：301/302 用于跳转；307/308 保留方法；内部重定向不经客户端。
-// 【新手理解】先观察请求进入哪个路由，再看 gin.Context 如何取值和写响应。
-// 【为什么】示例保留官方标识符、路由和响应，便于逐行对照官网。
+/*
+本节：重定向
+
+学什么
+  区分 HTTP 跳转（c.Redirect）和路由器内部转发（HandleContext）。
+
+语法
+  c.Redirect(http.StatusMovedPermanently, "https://www.google.com/")  // 301
+  c.Redirect(http.StatusFound, "/result")                             // 302
+  c.Request.URL.Path = "/final"
+  router.HandleContext(c)   // 内部转发，不发 3xx
+
+掌握
+  1. c.Redirect(code, url) 写 Location，客户端再发一次请求
+  2. 301/302 常用于 GET；要保留 POST 方法用 307
+  3. 改 Path 再 HandleContext：同一进程内换路由，客户端无感知
+
+关键点
+  - HandleContext 不是 HTTP 重定向，响应仍是目标路由的 200
+  - curl 默认不跟随跳转，看 3xx 用 -I，跟随用 -L
+
+对照：https://gin-gonic.com/zh-cn/docs/routing/redirects/
+*/
 package main
 
 import (
