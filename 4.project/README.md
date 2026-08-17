@@ -1,6 +1,8 @@
 # Go 第四阶段：综合 REST API 项目
 
-衔接 [`../1.base`](../1.base) → [`../2.backend`](../2.backend) → [`../3.gin`](../3.gin)，把零散示例拼成一个**可运行、可扩展、可部署**的后端服务。
+衔接 [`../1.base`](../1.base) → [`../2.backend`](../2.backend) → [`../3.gin`](../3.gin) → [`../3.gorm`](../3.gorm)，把零散示例拼成一个**可运行、可扩展、可部署**的后端服务。
+
+> **GORM 零基础请先学 [`../3.gorm`](../3.gorm)**，再回来读本目录的 `model/` 与 `repository/`。
 
 > 项目主题：**用户 + 文章 + 待办** 三资源 REST API，逐步覆盖数据库、分层架构、鉴权、测试、部署。
 
@@ -48,6 +50,8 @@
 ---
 
 ## 第一阶段：数据库与 CRUD（当前）
+
+前置：[GORM 从零到常用](../3.gorm)（模型、CRUD、关联、软删、Repository）。
 
 ### 学习目标
 
@@ -240,6 +244,7 @@ Go 侧用的是 **GORM**（把 struct 映射成表），不是另一套 SQL 方�
 | `3.gin` 分页模式 | 列表接口 `?limit=&offset=` |
 | `3.gin` AppError | `internal/handler/errors.go` |
 | `3.gin` 数据绑定验证 | 创建/更新请求的 JSON 绑定 |
+| `3.gorm` 模型/CRUD/关联/软删 | `internal/model`、`internal/repository`、`database.Connect` |
 
 ## 下一步
 
