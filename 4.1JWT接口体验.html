@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>4.1JWT 注册登录与鉴权体验</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f1520;
+        --card: #182235;
+        --line: #2c3b57;
+        --blue: #2463a9;
+        --green: #476a3f;
+        --red: #753f4c;
+        --gold: #75582e;
+        --purple: #5a4580;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 22px;
+        background: var(--bg);
+        color: #e7edf7;
+        font:
+          14px/1.55 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(360px, 1fr) minmax(400px, 1.1fr);
+        gap: 18px;
+        max-width: 1560px;
+        margin: auto;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0 0 5px;
+        font-size: 22px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      h3 {
+        font-size: 14px;
+        margin: 14px 0 8px;
+        color: #c5d4ea;
+      }
+      p,
+      .hint,
+      li {
+        color: #b8c5d9;
+      }
+      ul {
+        margin: 8px 0;
+        padding-left: 20px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: #9fb0c9;
+      }
+      input,
+      textarea,
+      select {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px;
+        background: #0c1421;
+        color: #fff;
+        font: inherit;
+      }
+      textarea {
+        width: 100%;
+        min-height: 72px;
+        resize: vertical;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        border: 1px solid #477fca;
+        background: var(--blue);
+        color: #fff;
+        padding: 7px 10px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.15);
+      }
+      button[data-method="POST"] {
+        background: var(--green);
+        border-color: #6a9a5f;
+      }
+      button[data-method="DELETE"] {
+        background: var(--red);
+        border-color: #a05a6a;
+      }
+      button[data-method="PUT"],
+      button[data-method="PATCH"] {
+        background: var(--gold);
+        border-color: #a88745;
+      }
+      button.secondary {
+        background: var(--purple);
+        border-color: #8a6bb8;
+      }
+      #result {
+        min-height: 480px;
+        max-height: 72vh;
+        white-space: pre-wrap;
+        overflow: auto;
+        margin: 0;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #09101c;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 13px;
+      }
+      code {
+        color: #9bc8ff;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #24324a;
+        color: #9bc8ff;
+        font-size: 12px;
+        margin-right: 6px;
+      }
+      .steps {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+      }
+      .steps li {
+        counter-increment: step;
+        margin-bottom: 8px;
+        padding-left: 28px;
+        position: relative;
+      }
+      .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #24324a;
+        color: #9bc8ff;
+        text-align: center;
+        line-height: 20px;
+        font-size: 12px;
+      }
+      .ctx {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(80px, 1fr));
+        gap: 8px;
+      }
+      .token-box {
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 12px;
+        word-break: break-all;
+        background: #0c1421;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 8px;
+        min-height: 42px;
+        color: #9bc8ff;
+      }
+      @media (max-width: 960px) {
+        body {
+          padding: 14px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .ctx {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="layout">
+      <section>
+        <h1>4.1JWT 注册登录与鉴权体验</h1>
+        <p>
+          配套 <code>4.1JWT</code>：先登录拿到 Token，再测写接口。对比第一阶段，创建文章不再传
+          <code>user_id</code>。
+        </p>
+
+        <div class="card">
+          <h2>启动检查</h2>
+          <ol class="steps">
+            <li>
+              <code>cd 4.1JWT && docker compose up -d</code>（4.project 的 MySQL
+              已在跑可跳过）
+            </li>
+            <li>
+              <code>$env:SEED="true"; go run ./cmd/server</code>
+            </li>
+            <li>
+              Live Server 或 <code>python -m http.server 5500</code> 打开本页
+            </li>
+            <li>
+              Whistle：<code>http://localhost:5500/api8080/ http://127.0.0.1:8080/</code>
+            </li>
+          </ol>
+          <div class="row" style="margin-top: 10px">
+            <label style="flex: 1">
+              API 前缀
+              <input id="origin" value="/api8080" />
+            </label>
+            <button type="button" class="secondary" id="btnHealth">
+              GET /health
+            </button>
+          </div>
+          <div class="ctx" style="margin-top: 8px">
+            <label
+              >user_id<input id="ctxUserId" type="number" min="1" value="1"
+            /></label>
+            <label
+              >article_id<input id="ctxArticleId" type="number" min="1" value="1"
+            /></label>
+            <label
+              >todo_id<input id="ctxTodoId" type="number" min="1" value="1"
+            /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="badge">Auth</span>注册 / 登录</h2>
+          <p class="hint">
+            Seed 账号：alice / bob，密码 <code>password123</code>。登录成功后 Token
+            会自动填入，后续写请求自动带 <code>Authorization</code>。
+          </p>
+          <div class="row">
+            <label>username<input id="authUser" value="alice" /></label>
+            <label>email<input id="authEmail" value="alice@example.com" /></label>
+            <label>password<input id="authPass" value="password123" type="password" /></label>
+          </div>
+          <div class="buttons">
+            <button type="button" data-method="POST" data-act="register">
+              POST 注册
+            </button>
+            <button type="button" data-method="POST" data-act="login">
+              POST 登录
+            </button>
+            <button type="button" data-act="me">GET /auth/me</button>
+            <button type="button" data-method="POST" data-act="refresh">
+              POST 刷新 Token
+            </button>
+            <button type="button" class="secondary" data-act="clearToken">
+              清空 Token（测 401）
+            </button>
+          </div>
+          <h3>当前 Access Token</h3>
+          <div class="token-box" id="accessView">（未登录）</div>
+        </div>
+
+        <div class="card">
+          <h2><span class="badge">Users</span>用户</h2>
+          <div class="row">
+            <label>username<input id="userName" value="alice" /></label>
+            <label>email<input id="userEmail" value="alice@example.com" /></label>
+          </div>
+          <div class="buttons">
+            <button type="button" data-act="listUsers">GET 列表（公开）</button>
+            <button type="button" data-act="getUser">GET 详情（公开）</button>
+            <button type="button" data-method="PUT" data-act="updateUser">
+              PUT 改自己
+            </button>
+            <button type="button" data-method="DELETE" data-act="deleteUser">
+              DELETE 删自己
+            </button>
+            <button type="button" data-act="userArticles">GET 该用户文章</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="badge">Articles</span>文章</h2>
+          <p class="hint">POST 不再传 user_id，归属以 JWT 为准。用 bob 登录再改 alice 的文章 → 403。</p>
+          <div class="row">
+            <label>title<input id="articleTitle" value="Hello JWT" /></label>
+          </div>
+          <label
+            >content<textarea id="articleContent">
+归属当前登录用户，而不是请求体里的 user_id。</textarea
+          >
+          </label>
+          <div class="buttons" style="margin-top: 8px">
+            <button type="button" data-act="listArticles">GET 列表（公开）</button>
+            <button type="button" data-method="POST" data-act="createArticle">
+              POST 创建（需登录）
+            </button>
+            <button type="button" data-act="getArticle">GET 详情</button>
+            <button type="button" data-method="PUT" data-act="updateArticle">
+              PUT 更新（作者）
+            </button>
+            <button type="button" data-method="DELETE" data-act="deleteArticle">
+              DELETE（作者）
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="badge">Todos</span>待办</h2>
+          <div class="row">
+            <label>title<input id="todoTitle" value="学完 JWT 中间件" /></label>
+            <label
+              >done
+              <select id="todoDone">
+                <option value="false">false</option>
+                <option value="true">true</option>
+              </select>
+            </label>
+          </div>
+          <div class="buttons">
+            <button type="button" data-act="listTodos">GET 列表（公开）</button>
+            <button type="button" data-method="POST" data-act="createTodo">
+              POST 创建（需登录）
+            </button>
+            <button type="button" data-act="getTodo">GET 详情</button>
+            <button type="button" data-method="PUT" data-act="updateTodo">
+              PUT 更新
+            </button>
+            <button type="button" data-method="PATCH" data-act="patchTodoDone">
+              PATCH 完成
+            </button>
+            <button type="button" data-method="DELETE" data-act="deleteTodo">
+              DELETE
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <strong>请求 / 响应观察器</strong>
+          <p class="hint">
+            先看 401（没 Token）和 403（改别人的资源）。成功时
+            <code>password_hash</code> 不应出现在 JSON 里。
+          </p>
+          <pre id="result">还没有发送请求。</pre>
+        </div>
+
+        <div class="card">
+          <h2>建议点击顺序</h2>
+          <ol class="steps">
+            <li>GET /health</li>
+            <li>不登录直接 POST 创建文章 → 401</li>
+            <li>用 alice 登录 → 看 Token 填入</li>
+            <li>GET /auth/me</li>
+            <li>POST 创建文章（无 user_id）</li>
+            <li>清空 Token 再 GET /auth/me → 401</li>
+            <li>换 bob 登录，改 alice 的文章 → 403</li>
+            <li>POST 刷新 Token</li>
+          </ol>
+          <p class="hint">课程说明见 <code>4.1JWT/README.md</code>。</p>
+        </div>
+      </aside>
+    </main>
+
+    <script>
+      const $ = (sel) => document.querySelector(sel);
+      const result = $("#result");
+      const tokenStore = {
+        access: "",
+        refresh: "",
+      };
+
+      function showAccess() {
+        const t = tokenStore.access;
+        $("#accessView").textContent = t
+          ? `${t.slice(0, 36)}…（共 ${t.length} 字符）`
+          : "（未登录）";
+      }
+
+      const ctx = {
+        get userId() {
+          return Number($("#ctxUserId").value) || 1;
+        },
+        set userId(v) {
+          $("#ctxUserId").value = v;
+        },
+        get articleId() {
+          return Number($("#ctxArticleId").value) || 1;
+        },
+        set articleId(v) {
+          $("#ctxArticleId").value = v;
+        },
+        get todoId() {
+          return Number($("#ctxTodoId").value) || 1;
+        },
+        set todoId(v) {
+          $("#ctxTodoId").value = v;
+        },
+      };
+
+      function base() {
+        return $("#origin").value.replace(/\/$/, "");
+      }
+
+      function api(path) {
+        const p = path.startsWith("/") ? path : `/${path}`;
+        return `${base()}/api/v1${p}`;
+      }
+
+      function prettyJson(text) {
+        try {
+          return JSON.stringify(JSON.parse(text), null, 2);
+        } catch {
+          return text;
+        }
+      }
+
+      function rememberIds(data) {
+        if (!data || typeof data !== "object") return;
+        if (data.access_token) {
+          tokenStore.access = data.access_token;
+          tokenStore.refresh = data.refresh_token || tokenStore.refresh;
+          showAccess();
+          if (data.user?.id) ctx.userId = data.user.id;
+        }
+        if (data.id) {
+          if (data.username !== undefined && data.access_token === undefined)
+            ctx.userId = data.id;
+          if (data.title !== undefined && data.content !== undefined)
+            ctx.articleId = data.id;
+          if (data.title !== undefined && data.done !== undefined)
+            ctx.todoId = data.id;
+        }
+      }
+
+      async function request(method, url, bodyObj) {
+        const options = { method, headers: {} };
+        let bodyText = "(无请求体)";
+
+        if (tokenStore.access) {
+          options.headers.Authorization = `Bearer ${tokenStore.access}`;
+        }
+
+        if (bodyObj !== undefined && method !== "GET" && method !== "DELETE") {
+          options.headers["Content-Type"] = "application/json";
+          bodyText = JSON.stringify(bodyObj, null, 2);
+          options.body = JSON.stringify(bodyObj);
+        }
+
+        const authHint = tokenStore.access
+          ? "Authorization: Bearer <已携带>"
+          : "Authorization: （未携带，写接口会 401）";
+
+        result.textContent = "正在发送请求…";
+        try {
+          const res = await fetch(url, options);
+          const text = await res.text();
+          const headers = [...res.headers.entries()]
+            .map(([k, v]) => `${k}: ${v}`)
+            .join("\n");
+          result.textContent =
+            `请求已完成\n\n` +
+            `请求：${method} ${url}\n` +
+            `${authHint}\n` +
+            `请求体：\n${bodyText}\n\n` +
+            `状态：${res.status} ${res.statusText}\n` +
+            `响应头：\n${headers}\n\n` +
+            `响应体：\n${prettyJson(text) || "(空响应体)"}`;
+
+          try {
+            const json = JSON.parse(text);
+            if (json.success && json.data) rememberIds(json.data);
+          } catch {
+            /* 非 JSON 忽略 */
+          }
+        } catch (err) {
+          result.textContent =
+            `请求失败：${err}\n\n请确认 MySQL、go run、静态服务器和 Whistle 规则。`;
+        }
+      }
+
+      const actions = {
+        register: () =>
+          request("POST", api("/auth/register"), {
+            username: $("#authUser").value.trim(),
+            email: $("#authEmail").value.trim(),
+            password: $("#authPass").value,
+          }),
+        login: () =>
+          request("POST", api("/auth/login"), {
+            username: $("#authUser").value.trim(),
+            password: $("#authPass").value,
+          }),
+        me: () => request("GET", api("/auth/me")),
+        refresh: () =>
+          request("POST", api("/auth/refresh"), {
+            refresh_token: tokenStore.refresh,
+          }),
+        clearToken: () => {
+          tokenStore.access = "";
+          tokenStore.refresh = "";
+          showAccess();
+          result.textContent = "已清空 Token。下一步：不登录 POST 创建文章，应返回 401。";
+        },
+
+        listUsers: () => request("GET", api("/users?limit=20&offset=0")),
+        getUser: () => request("GET", api(`/users/${ctx.userId}`)),
+        updateUser: () =>
+          request("PUT", api(`/users/${ctx.userId}`), {
+            username: $("#userName").value.trim(),
+            email: $("#userEmail").value.trim(),
+          }),
+        deleteUser: () => request("DELETE", api(`/users/${ctx.userId}`)),
+        userArticles: () =>
+          request("GET", api(`/users/${ctx.userId}/articles?limit=20&offset=0`)),
+
+        listArticles: () => request("GET", api("/articles?limit=20&offset=0")),
+        createArticle: () =>
+          request("POST", api("/articles"), {
+            title: $("#articleTitle").value.trim(),
+            content: $("#articleContent").value.trim(),
+          }),
+        getArticle: () => request("GET", api(`/articles/${ctx.articleId}`)),
+        updateArticle: () =>
+          request("PUT", api(`/articles/${ctx.articleId}`), {
+            title: $("#articleTitle").value.trim(),
+            content: $("#articleContent").value.trim(),
+          }),
+        deleteArticle: () => request("DELETE", api(`/articles/${ctx.articleId}`)),
+
+        listTodos: () => request("GET", api("/todos?limit=20&offset=0")),
+        createTodo: () =>
+          request("POST", api("/todos"), {
+            title: $("#todoTitle").value.trim(),
+            done: $("#todoDone").value === "true",
+          }),
+        getTodo: () => request("GET", api(`/todos/${ctx.todoId}`)),
+        updateTodo: () =>
+          request("PUT", api(`/todos/${ctx.todoId}`), {
+            title: $("#todoTitle").value.trim(),
+            done: $("#todoDone").value === "true",
+          }),
+        patchTodoDone: () =>
+          request("PATCH", api(`/todos/${ctx.todoId}/done`), { done: true }),
+        deleteTodo: () => request("DELETE", api(`/todos/${ctx.todoId}`)),
+      };
+
+      $("#btnHealth").onclick = () => request("GET", `${base()}/health`);
+      document.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.onclick = () => actions[btn.dataset.act]?.();
+      });
+      showAccess();
+    </script>
+  </body>
+</html>

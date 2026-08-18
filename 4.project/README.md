@@ -12,7 +12,7 @@
 
 1. 用 GORM + MySQL 完成 CRUD，理解迁移与软删除
 2. 按 Handler → Service → Repository 分层组织代码
-3. 实现 JWT 鉴权与 RBAC（后续阶段）
+3. 实现 JWT 鉴权（见 [`../4.1JWT`](../4.1JWT)）
 4. 编写单元测试与 HTTP 集成测试（后续阶段）
 5. 用 Docker 一键启动 app + MySQL + Redis（后续阶段）
 
@@ -42,9 +42,9 @@
 |------|------|------|------|
 | **一** | 数据库与 CRUD | ✅ 已实现 | GORM + MySQL，User/Article/Todo 全 CRUD |
 | 二 | 项目结构与工程化 | 待做 | viper 配置、slog 日志、优雅退出 |
-| 三 | 认证与授权 | 待做 | JWT 注册登录、中间件鉴权 |
+| **三** | 认证与授权 | ✅ 见 [`../4.1JWT`](../4.1JWT) | JWT 注册登录、中间件鉴权、资源归属 |
 | 四 | 测试 | 待做 | 单元测试、httptest 集成测试 |
-| 五 | Redis 与缓存 | 待做 | 热点缓存、Redis 限流 |
+| 五 | Redis 与缓存 | 语法课 ✅ [`../5.redis`](../5.redis)；接入待做 | 热点缓存、Redis 限流、Token 黑名单 |
 | 六 | 部署与文档 | 待做 | Dockerfile、Swagger、健康检查 |
 
 ---
@@ -225,11 +225,15 @@ Go 侧用的是 **GORM**（把 struct 映射成表），不是另一套 SQL 方�
 - `http.Server` 优雅退出（signal + Shutdown）
 - 错误码集中管理、请求 ID 中间件
 
-## 第三阶段预告：认证与授权
+## 第三阶段：认证与授权
+
+已拆到独立目录 **[`../4.1JWT`](../4.1JWT)**（本目录代码保持第一阶段纯 CRUD，方便对照）。
 
 - bcrypt 密码哈希
 - JWT Access Token + Refresh Token
-- 鉴权中间件保护 `/articles`、`/todos` 写操作
+- 鉴权中间件保护写操作，Service 校验资源归属
+
+第二阶段工程化仍可后补，不挡鉴权主线。
 
 ## 第四～六阶段
 
@@ -248,4 +252,4 @@ Go 侧用的是 **GORM**（把 struct 映射成表），不是另一套 SQL 方�
 
 ## 下一步
 
-完成第一阶段练习后，阅读 `internal/` 各包源码，尝试**自行添加 Comment（评论）资源**；确认无误后再进入第二阶段。
+完成第一阶段练习后，进入 **[`../4.1JWT`](../4.1JWT)** 学习注册登录与中间件鉴权。第二阶段工程化可穿插进行。

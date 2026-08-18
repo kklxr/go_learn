@@ -24,6 +24,15 @@
 
 对照：https://gorm.io/zh_CN/docs/scopes.html
 */
+
+/*
+Scope 本质：封装可复用查询片段，可以自由组合
+两种写法：无参 scope、带参数 scope（外层闭包接收参数）
+签名标准：func(db *gorm.DB) *gorm.DB
+.Scopes(s1,s2,s3) 多个条件依次叠加
+Scope 必须手动调用，不会自动生效，和钩子完全不一样
+scope 里面必须 return db
+*/
 package main
 
 import (

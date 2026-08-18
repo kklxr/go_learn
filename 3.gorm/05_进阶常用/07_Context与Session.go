@@ -2,7 +2,12 @@
 本节：Context 与 Session
 
 学什么
-  用 WithContext 把取消/超时传进查询；用 Session 切换 DryRun、跳过默认事务等。
+  WithContext：给数据库请求带上超时、取消能力
+	Session：临时开启 / 关闭一些查询配置，只作用于本次链式调用，不会改动全局 db 对象
+	// DryRun：只生成 SQL、不去数据库执行
+	// SkipHooks 跳过钩子
+	// SkipDefaultTransaction 关闭默认事务
+
 
 语法
   db.WithContext(ctx).First(&user, id)

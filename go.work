@@ -6,4 +6,6 @@ use (
 	./3.gin
 	./3.gorm
 	./4.project
+	./4.1JWT
+	./5.redis
 )

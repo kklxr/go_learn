@@ -78,6 +78,7 @@ func main() {
 			return err
 		}
 		// 【关键】返回 error 即回滚，bob 不会留下。
+		//return error 来告诉 GORM：要不要回滚
 		return errors.New("模拟业务失败")
 	})
 	fmt.Printf("事务返回: %v\n", err)

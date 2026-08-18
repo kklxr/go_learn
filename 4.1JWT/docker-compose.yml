@@ -1,0 +1,20 @@
+# 第一阶段 / JWT 阶段共用开发 MySQL。若 4.project 已启动同一容器，这里不必再 up。
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: golearn-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: golearn
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - golearn_mysql_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  golearn_mysql_data:

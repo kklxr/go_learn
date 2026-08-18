@@ -2,7 +2,17 @@
 本节：Upsert 与 FirstOrCreate
 
 学什么
-  有则取、无则建；以及冲突时更新（OnConflict）。
+  解决这个高频业务需求：有这条数据就拿出来，没有就新建；以及冲突时更新（OnConflict）。
+	FirstOrCreate：单条记录「查不到则新建」
+	OnConflict(Upsert)：数据库原生能力，唯一键冲突的时候执行更新（Upsert）
+
+	Attrs 只创建的时候生效
+	找不到记录：新建，把 Attrs 的字段写入数据库
+	已经存在记录：Attrs 的字段完全忽略，不做任何更新
+
+	Assign 找到也更新
+	找不到记录：新建，把 Assign 的字段写入数据库
+	已经存在记录：Assign 的字段更新到已有记录
 
 语法
   db.Where(User{Email: "a@x"}).FirstOrCreate(&user)
@@ -49,10 +59,13 @@ func main() {
 
 	fmt.Println("======== FirstOrCreate 第一次：创建 ========")
 	var u User
+	// 查到了 →直接赋值给 u，不会修改数据库，RowsAffected = 0
+	// 没查到 →把 Where 条件 + 第二个参数里面字段拼起来，执行 Create 插入，RowsAffected = 1
 	tx := db.Where(User{Email: "alice@example.com"}).FirstOrCreate(&u, User{Name: "alice"})
 	if tx.Error != nil {
 		log.Fatal(tx.Error)
 	}
+	// RowsAffected 刚刚新建了一条
 	fmt.Printf("RowsAffected=%d ID=%d Name=%s（1 表示新建）\n", tx.RowsAffected, u.ID, u.Name)
 
 	fmt.Println("======== FirstOrCreate 第二次：已存在 ========")

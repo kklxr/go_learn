@@ -1,0 +1,11 @@
+# 本课专用 Redis。与 4.project / 4.1JWT 的 MySQL 容器互不干扰。
+# 学习环境不开 AOF：重启即空库，避免上次实验残留干扰下一课。
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: golearn-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    # --save "" 关掉 RDB 快照；appendonly no 关掉 AOF。持久化概念见 06_运维概念。
+    command: ["redis-server", "--save", "", "--appendonly", "no"]

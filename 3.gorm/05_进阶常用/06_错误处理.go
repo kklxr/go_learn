@@ -64,6 +64,13 @@ func main() {
 	}
 
 	fmt.Println("======== RowsAffected ========")
+	// 执行 Create / Update / Delete 不会返回 ErrRecordNotFound
+	/*
+	返回的是 *gorm.DB 对象（习惯叫 result），两个重要字段：
+result.Error：有没有发生数据库异常（网络、SQL 语法、权限）
+result.RowsAffected：这条 SQL 实际改动了多少行
+	*/
+
 	result := db.Delete(&User{}, 999)
 	fmt.Printf("删不存在的行: Error=%v RowsAffected=%d\n", result.Error, result.RowsAffected)
 

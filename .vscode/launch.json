@@ -12,6 +12,32 @@
       "env": {
         "GO111MODULE": "on"
       }
+    },
+    {
+      "name": "Debug 4.project",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/4.project/cmd/server",
+      "cwd": "${workspaceFolder}/4.project",
+      "console": "integratedTerminal",
+      "env": {
+        "GO111MODULE": "on",
+        "SEED": "true"
+      }
+    },
+    {
+      "name": "Debug 4.1JWT",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/4.1JWT/cmd/server",
+      "cwd": "${workspaceFolder}/4.1JWT",
+      "console": "integratedTerminal",
+      "env": {
+        "GO111MODULE": "on",
+        "SEED": "true"
+      }
     }
   ]
 }
